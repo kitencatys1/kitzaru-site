@@ -1,0 +1,22 @@
+LIMINALITY POOLS by Kitzaru Studios
+
+TILES AND PLASTER (photo materials)
+ambientCG.com, CC0: Tiles 107, 132A, 133A, 133B, 134A, 135A, Painted Plaster 017
+
+THE BATHER
+Body: MakeHuman base mesh and shapes by the MakeHuman team, CC0, changed by Kitzaru Studios
+
+MOVEMENT
+Recorded from real people by the Carnegie Mellon University Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (created with funding from NSF EIA-0196217), BVH conversion by Bruce Hahne
+
+SOUNDS (recordings made by other people, played as they were recorded)
+Water, steps, splashes, bubbles, metal, creature voices and breath: rubberduck (100 CC0 SFX 2, 40 CC0 water splash slime SFX, 30 CC0 SFX loops, 100 CC0 wood and metal SFX, 80 CC0 creature SFX 1 and 2), CC0
+Cello: bb, Novice Cello, from the Lavender CC0 sound collection, CC0
+Scraping: Micro Pack Kitchen Knives, from the Lavender CC0 sound collection, CC0
+Air vent: bb, Fans and Drones, from the Lavender CC0 sound collection, CC0
+Water drops, underwater ambience, whales and wind: Pixabay, collected in Moodist by Maze Studio, Pixabay Content License
+
+The mazes, the light in them and the water: made for this game by Kitzaru Studios
+
+FONT AND CODE
+Jost by Owen Earl, SIL Open Font License 1.1 / three.js, MIT (three-LICENSE.txt) / fflate by Arjun Barrett, MIT / gorilla/websocket, BSD 2-Clause (gorilla-LICENSE.txt) / go-webview2 by John Chadwick, MIT
