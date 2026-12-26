@@ -120,7 +120,9 @@ function cleanKey(k) {
     const s = String(k || "").toUpperCase().replace(/[^0-9A-Z]/g, ""), g = Object.keys(GAMES).find(x => s.startsWith(GAMES[x].code)); if (!g) return null;
     const r = s.slice(4).replace(/O/g, "0").replace(/[IL]/g, "1"); return r.length === 20 ? { game: g, key: GAMES[g].code + "-" + r.match(/.{5}/g).join("-") } : null;
 }
-const shopOn = c => !!(c.env.STRIPE_SECRET_KEY && master(c.env));
+// a test key takes pretend cards, so the shop stays shut with one on the real address
+const live = c => !/^(sk|rk)_test_/.test(String(c.env.STRIPE_SECRET_KEY).trim()) || !/(^|\.)kitzaru\.com$/.test(new URL(c.request.url).hostname);
+const shopOn = c => !!(c.env.STRIPE_SECRET_KEY && master(c.env) && live(c));
 
 /* ---------- the shop ---------- */
 async function stripe(c, path, data) {
