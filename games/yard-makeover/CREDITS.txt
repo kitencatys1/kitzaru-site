@@ -1,0 +1,43 @@
+YARD MAKEOVER by Kitzaru Studios
+
+MODELS (all CC BY 4.0, creativecommons.org/licenses/by/4.0, changed for the game: resized, compressed, unwrapped for washing, some hidden parts removed)
+American House by AleixoAlonso, sketchfab.com/3d-models/798ffaeadacf4e08a2665785422fb45d
+Suburban House V2 by Bogdan Strielecki, sketchfab.com/3d-models/92b305cf37ad4b0daec1630028e4499c
+Craftsman Lawnmower by League Studio, sketchfab.com/3d-models/9d2656d13ff84af685953f7bafb0b44e
+Backyard playset (scanned with Dot3D + ChatGPT) by DotProduct, sketchfab.com/3d-models/295b22f2447e4c0ca3565cfc96060f9f
+BBQ Grills by Caboose3d, sketchfab.com/3d-models/99f8e23e8d38459eb75a82d5092251af
+Garden Shed - Brown by ChetanSingh, sketchfab.com/3d-models/fd04e8cae3cf496aaa0cc8a3555327f8
+A Land Explorer by Danila Davydov, sketchfab.com/3d-models/343551d39d87444997962ed73a924917
+Volvo V60 Polestar (2013) by Myedsu, sketchfab.com/3d-models/504ce39150fe49c7979f702d5f0f8580
+Ford Falcon GT 1973 by Tom Zimmermann, sketchfab.com/3d-models/13d628c752db4ae0acb755e3ba927aa0
+Chevy Impala by Frigon Tech, sketchfab.com/3d-models/e1c7974b8cd34697a7d651fa73d02065
+Rigged Car Mustang 1965 by Godspeed, sketchfab.com/3d-models/c2d4f0a6170d43f4a5a8303373ebb81a
+Nathan Animated 003, Claudia Rigged 002 and Eric Rigged 001 by Renderpeople, sketchfab.com/renderpeople
+Mr Man Walking by Instinto Ideal Studio, sketchfab.com/3d-models/98ccac2b0e2845789b6f789978ca06ed
+Shrub tiles pack by LOLIPOP, sketchfab.com/3d-models/ce2fce219f634f328abc6280b2409613
+Hydrangea purple by Akiko_NAKAMURA (flower, leaves and stem taken apart, coloured, and planted together as bushes), sketchfab.com/3d-models/8fa5ec6b47a54ed6b69b6c8866b0f7ac
+Rusty Fire Hydrant by tedpermana, sketchfab.com/3d-models/4e0b0f865e7b4e6ebff58588dc8e769c
+Home US Mailbox by Glowbox 3D, sketchfab.com/3d-models/132c790ac74c42a0bb1a5fc7e3d43d7e
+Patio Set by zhixson, sketchfab.com/3d-models/37c3f6ee451f495ba183427a38a804b4
+Street Bench by donnichols, sketchfab.com/3d-models/1ddafec2fda5430697aaf403b3deba96
+Trash Can by Lyskilde, sketchfab.com/3d-models/f61aeec14ff441abb0f6add5485a2e90
+Street light by thundermind, sketchfab.com/3d-models/aa9ee1dba1324584a063a2da00fb71d9
+
+The washer gun, the sidewalk, driveway, patio slabs, the cedar fence and the grass blades: made for this game by Kitzaru Studios
+
+TEXTURES AND SKY
+ambientCG (ambientcg.com), CC0: grass, concrete, asphalt and ground. Oak wood: Poly Haven, CC0
+Sky: the Sky shader of three.js, MIT
+Trees and bushes: made with EZ-Tree by Daniel Greenheck, MIT
+
+SOUNDS (recordings, played as they were recorded)
+Water, motor, birds, wind and street from the Moodist collection (moodist.mvze.net), Pixabay Content License and CC0. Mower engine: Motorbike Idling by lmbubec, freesound.org, CC0. Steps and coins: rubberduck, CC0
+Screams, from the C-Dogs SDL collection (github.com/cxong/cdogs-sdl): Helmut Scream by creativeheroes, freesound.org/s/84353, CC BY 4.0. women_scream_AAA by thanvannispen, freesound.org/s/9429, CC BY 4.0. human male scream multi by JohnsonBrandEditing, Girl_Scream by tcrocker68, pandoramachine screams by pushkin, WomanScream by Archeos, freesound.org, CC0. Saved as mp3
+Car horn: Car Horn.wav, Wikimedia Commons, CC0. Car engine: racing car engine sound loops by domasx2, opengameart.org, CC0. Crash: Crash Collision by qubodup, opengameart.org, CC0. Grunt and landing: Male Grunt Yelling sounds and Jump Landing Sound, opengameart.org, CC0
+Falls, metal and roof steps: rubberduck, CC0. Steps on grass and concrete: footstep-grass (38874) and footstep-concrete (38873) by swuing, freesound.org, CC BY 3.0. Click: Stapler_Hands_05 by Simon_Lacelle, freesound.org/s/67352, CC BY 4.0. The last three in the versions cut for C-Dogs SDL
+
+MOVEMENT
+Walking, running and getting up: real recordings from the Carnegie Mellon University motion capture database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. BVH version by Bruce Hahne
+
+FONTS AND CODE
+Rubik by The Rubik Project Authors, SIL Open Font License 1.1 / Tabler Icons by Pawel Kuna, MIT / three.js, MIT / three-mesh-bvh by Garrett Johnson, MIT / N8AO by N8, CC0 / meshoptimizer decoder by Arseny Kapoulkine, MIT / xatlas by Jonathan Young, MIT
