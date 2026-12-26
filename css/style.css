@@ -143,3 +143,4 @@ dialog[open]::backdrop{animation:fd .3s}@keyframes fd{from{opacity:0}}
 .lk button{background:none;border:0;padding:12px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .lk button[hidden]{display:none}
 @media (max-width:700px){.st-code h2,.st-new h2{font-size:36px!important;padding-right:44px}}
+.dl2{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.delf{max-width:520px;margin-top:22px;display:grid;gap:14px}.delf[hidden]{display:none}

@@ -11,6 +11,9 @@ function game(g) {
 }
 async function pcs(data) { const { computers } = await ask('computers', data); $('#pcs').hidden = !computers.length; $('#pcl').replaceChildren(...computers.map(p => { const b = el('button', 'b grey', 'Remove'); b.type = 'button'; b.onclick = () => { b.disabled = true; pcs({ id: p.id }).catch(x => say(x.message)); }; return el('li', '', el('div', '', p.name, ' ', el('span', '', `${G[p.game][0]}, last used ${day(p.seen)}`)), b); })); }
 async function reqs(data) { const { requests } = await ask('requests', data); $('#req').hidden = false; $('#rql').replaceChildren(...(requests.length ? requests.map(q => { const b = el('button', 'b grey', q.done ? 'Not done' : 'Done'); b.type = 'button'; b.onclick = () => { b.disabled = true; reqs({ id: q.id, done: !q.done }).catch(x => say(x.message)); }; const m = el('a', '', q.email); m.href = 'mailto:' + q.email; return el('li', q.done ? 'off' : '', el('div', '', el('b', '', q.title), ' ', el('span', '', `${q.kind}, ${day(q.at)}, `), m), b, el('p', '', q.idea)); }) : [el('li', '', 'No requests yet.')])); }
+$('#all').onclick = async () => { try { await ask('logout/all', {}); location.href = '/'; } catch (x) { say(x.message); scrollTo(0, 0); } };
+$('#del').onclick = () => { $('#delf').hidden = false; $('#delm').focus(); }; $('#delx').onclick = () => { $('#delf').hidden = true; $('#delm').value = ''; $('#delmsg').textContent = ''; };
+$('#delf').onsubmit = async e => { e.preventDefault(); const b = e.submitter; if (b) b.disabled = true; try { await ask('account/delete', { email: $('#delm').value }); location.href = '/'; } catch (x) { $('#delmsg').textContent = x.message; if (b) b.disabled = false; } };
 $('#out').onclick = async () => { try { await ask('logout', {}); } catch { } location.href = '/'; };
 (async () => {
   const id = new URLSearchParams(location.search).get('paid'); let thanks = '';

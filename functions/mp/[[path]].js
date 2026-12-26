@@ -28,6 +28,13 @@ async function answer({ request, env, params }) {
             db.prepare("DELETE FROM mp_rooms WHERE t < ?").bind(now - 3 * MAX_AGE),
         ]);
 
+        if (method === "POST") {
+            await db.prepare("CREATE TABLE IF NOT EXISTS limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, ends INTEGER NOT NULL)").run();
+            const host = path === "/host", t = Math.floor(now / 1000), k = (host ? "mphost|" : "mp|") + (request.headers.get("CF-Connecting-IP") || "?");
+            const l = await db.prepare("INSERT INTO limits (k, n, ends) VALUES (?1, 1, ?2) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN ends <= ?3 THEN 1 ELSE n + 1 END, ends = CASE WHEN ends <= ?3 THEN ?2 ELSE ends END RETURNING n").bind(k, t + 600, t).first();
+            if (l.n > (host ? 40 : 1500)) return json({ error: "Too many tries. Wait a few minutes." }, 429);
+        }
+
         if (method === "POST" && path === "/host") {
             for (let tries = 0; tries < 8; tries++) {
                 const b = crypto.getRandomValues(new Uint8Array(4));

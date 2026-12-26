@@ -14,7 +14,7 @@ const GAMES = {
 };
 const DAY = 86400, SESSION = 60 * DAY, DEVICES = 3, OWNER_DEVICES = 20;
 const te = new TextEncoder(), now = () => Math.floor(Date.now() / 1000);
-const json = (o, status = 200, cookies = []) => { const r = new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } }); cookies.forEach(c => r.headers.append("Set-Cookie", c)); return r; };
+const json = (o, status = 200, cookies = []) => { const r = new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Strict-Transport-Security": "max-age=31536000" } }); cookies.forEach(c => r.headers.append("Set-Cookie", c)); return r; };
 const go = (to, cookies = []) => { const r = new Response(null, { status: 302, headers: { Location: to, "Cache-Control": "no-store" } }); cookies.forEach(c => r.headers.append("Set-Cookie", c)); return r; };
 class Stop extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 
@@ -72,6 +72,7 @@ const tidy = (s, n) => String(s || "").replace(/[\u0000-\u0008\u000b-\u001f\u007
 
 /* an address is checked with a 6 digit code. Nothing changes on an account before the code is right. */
 const mailOn = c => !!c.env.RESEND_API_KEY;
+const post = (c, m) => fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + c.env.RESEND_API_KEY.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ from: "Kitzaru Studios <hello@kitzaru.com>", ...m }) });
 async function sendCode(c, email, kind, extra = {}) {
     await limit(c, "code", 10, 3600);
     const old = await c.db.prepare("SELECT sent, day, n FROM codes WHERE email = ?").bind(email).first(), t = now(), today = Math.floor(t / DAY);
@@ -81,7 +82,7 @@ async function sendCode(c, email, kind, extra = {}) {
     const salt = random(16);
     await c.db.prepare("INSERT OR REPLACE INTO codes (email, kind, hash, codesalt, name, pass, salt, tries, ends, sent, day, n) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)").bind(email, kind, await sha(salt + code), salt, extra.name ?? null, extra.pass ?? null, extra.salt ?? null, t + 900, t, today, n).run();
     const what = kind === "reset" ? "Your code for a new password" : "Your Kitzaru code";
-    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + c.env.RESEND_API_KEY.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ from: "Kitzaru Studios <hello@kitzaru.com>", to: [email], subject: `${what}: ${code}`, text: `${what} is ${code}\n\nType it on kitzaru.com. It works for 15 minutes.\n\nDid you not ask for this? Then you can ignore this email.\n\nKitzaru Studios`, html: `<div style="font:16px/1.5 Arial,sans-serif;color:#111;max-width:460px"><p>${what}:</p><p style="font-size:36px;font-weight:700;letter-spacing:6px;margin:12px 0">${code}</p><p>Type it on kitzaru.com. It works for 15 minutes.</p><p style="color:#666">Did you not ask for this? Then you can ignore this email.</p><p>Kitzaru Studios</p></div>` }) });
+    const r = await post(c, { to: [email], subject: `${what}: ${code}`, text: `${what} is ${code}\n\nType it on kitzaru.com. It works for 15 minutes.\n\nDid you not ask for this? Then you can ignore this email.\n\nKitzaru Studios`, html: `<div style="font:16px/1.5 Arial,sans-serif;color:#111;max-width:460px"><p>${what}:</p><p style="font-size:36px;font-weight:700;letter-spacing:6px;margin:12px 0">${code}</p><p>Type it on kitzaru.com. It works for 15 minutes.</p><p style="color:#666">Did you not ask for this? Then you can ignore this email.</p><p>Kitzaru Studios</p></div>` });
     if (!r.ok) { console.error("mail", r.status, await r.text()); await c.db.prepare("DELETE FROM codes WHERE email = ?").bind(email).run(); throw new Stop("The email with your code could not be sent. Try again later, or press Continue with Google.", 502); }
     return json({ code: true });
 }
@@ -123,6 +124,15 @@ async function verify(c) {
     return json({ ok: true }, 200, [await enter(c, u.id)]);
 }
 async function logout(c) { const t = readCookie(c, "kz"); if (t) await c.db.prepare("DELETE FROM sessions WHERE hash = ?").bind(await sha(t)).run(); return json({ ok: true }, 200, [cookie("kz", "", 0)]); }
+
+async function everywhere(c) { const u = must(await who(c)); await c.db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id).run(); return json({ ok: true }, 200, [cookie("kz", "", 0)]); }
+/* orders stay, without a name: the tax office wants to see them. Everything else about the person goes. */
+async function erase(c) {
+    const u = must(await who(c)); await limit(c, "erase", 10, 3600); if (String((await c.body()).email || "").trim().toLowerCase() !== u.email) throw new Stop("Type the email of this account to delete it.");
+    const q = ["DELETE FROM devices WHERE key_hash IN (SELECT hash FROM keys WHERE user_id = ?1)", "UPDATE keys SET good = 0 WHERE user_id = ?1", "DELETE FROM saves WHERE user_id = ?1", "DELETE FROM sessions WHERE user_id = ?1", "DELETE FROM users WHERE id = ?1"].map(t => c.db.prepare(t).bind(u.id));
+    q.push(c.db.prepare("DELETE FROM codes WHERE email = ?").bind(u.email)); if (u.ok || u.google) q.push(c.db.prepare("DELETE FROM requests WHERE email = ?").bind(u.email));
+    await c.db.batch(q); return json({ ok: true }, 200, [cookie("kz", "", 0)]);
+}
 
 const inside = s => /^\/(?![\/\\])[\w\-.\/?=&#]*$/.test(s || "") ? s : "/account";
 /* Google sends a signed note that says who this is. It needs no secret: the client id is public, and the signature is checked with Google's public keys. */
@@ -251,7 +261,9 @@ async function computers(c) {
 /* ---------- requests ---------- */
 async function request(c) {
     await limit(c, "request", 6, 3600); const d = await c.body(), kind = ["Game", "Website", "App"].includes(d.kind) ? d.kind : "Game", title = tidy(d.title, 120), idea = tidy(d.idea, 5000), email = mail(d.email); if (!title || !idea) throw new Stop("Type a title and your idea.");
-    await c.db.prepare("INSERT INTO requests (kind, title, idea, email, at) VALUES (?, ?, ?, ?, ?)").bind(kind, title, idea, email, now()).run(); return json({ ok: true });
+    await c.db.prepare("INSERT INTO requests (kind, title, idea, email, at) VALUES (?, ?, ?, ?, ?)").bind(kind, title, idea, email, now()).run();
+    if (mailOn(c) && c.env.OWNER_EMAIL) c.wait(post(c, { to: [String(c.env.OWNER_EMAIL).trim()], reply_to: email, subject: `New request: ${title.replace(/\s+/g, " ").slice(0, 80)}`, text: `${kind}: ${title}\n\n${idea}\n\nFrom ${email}. Answer this email to write to them.\nAll requests: https://kitzaru.com/account` }).catch(e => console.error("alert", e)));
+    return json({ ok: true });
 }
 async function requests(c) {
     if (!owner(c, await who(c))) throw new Stop("Not found.", 404);
@@ -268,7 +280,7 @@ async function save(c) {
 async function me(c) { const u = await who(c); return json({ user: u ? { username: u.name, owner: owner(c, u), games: await owned(c, u) } : null, google: true, mail: mailOn(c), shop: shopOn(c) }); }
 
 const R = {
-    "GET me": me, "POST signup": signup, "POST login": login, "POST logout": logout, "POST verify": verify, "POST forgot": forgot, "GET google": google, "GET google/back": googleBack, "POST google/back": googleBack,
+    "GET me": me, "POST signup": signup, "POST login": login, "POST logout": logout, "POST logout/all": everywhere, "POST account/delete": erase, "POST verify": verify, "POST forgot": forgot, "GET google": google, "GET google/back": googleBack, "POST google/back": googleBack,
     "POST checkout": checkout, "POST paid": paid, "POST stripe": hook, "GET library": library, "GET download": download, "GET pack": pack, "GET computers": computers, "POST computers": computers,
     "POST key/activate": activate, "POST key/check": check, "POST request": request, "GET requests": requests, "POST requests": requests, "GET projects/hamsterydoo2": save, "PUT projects/hamsterydoo2": save
 };
