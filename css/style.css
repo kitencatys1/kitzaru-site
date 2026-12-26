@@ -135,3 +135,11 @@ dialog[open]::backdrop{animation:fd .3s}@keyframes fd{from{opacity:0}}
 .key{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.key code{font:500 17px/1.4 "Inter Tight",Arial,sans-serif;letter-spacing:.04em;background:#fff;border-radius:6px;padding:11px 14px;overflow-wrap:anywhere;user-select:all}
 .dl{display:flex;flex-wrap:wrap;gap:10px}.rows{list-style:none;padding:0;display:grid;gap:8px}.rows li{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:6px;padding:14px 18px}.rows li p{white-space:pre-wrap;overflow-wrap:anywhere;width:100%}.rows span{color:var(--mute)}.rows .off{opacity:.55}.leg h2{font-size:34px;margin:38px 0 10px}.leg p+p{margin-top:12px}.leg a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.lg{grid-template-columns:minmax(0,1fr)}.lg>img{min-height:0;height:48vw}.lg>div{padding:18px}.dl .b{width:100%}}
+
+/* account window: the code from the email */
+.cd6,.st-code .pw,.st-code .nm,.st-new .nm,.st-code .tb,.st-new .tb,.st-code #goo,.st-new #goo,.st-code .or,.st-new .or,.st-code .tm,.st-new .tm{display:none!important}
+.st-code .cd6,.st-new .cd6{display:block!important}
+#a-code{letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.lk button{background:none;border:0;padding:12px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.lk button[hidden]{display:none}
+@media (max-width:700px){.st-code h2,.st-new h2{font-size:36px!important;padding-right:44px}}

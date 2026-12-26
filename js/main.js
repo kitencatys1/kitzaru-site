@@ -65,7 +65,13 @@ if (add && Object.hasOwn(shop, add)) { if (!cart.includes(add)) { cart.push(add)
 /* account window */
 const ac = $('#ac'), pn = $('#pn2'), pass = $('#a-pass'), am = $('#am');
 function eye(show) { pass.type = show ? 'text' : 'password'; $('#ey').setAttribute('aria-label', show ? 'Hide password' : 'Show password'); $('#ey use').setAttribute('href', show ? '#i-shut' : '#i-eye'); }
+let step = '';
+function stage(s, say = '') { // '' = email and password, 'code' = type the code, 'new' = code and a new password
+  step = s; pn.classList.toggle('st-code', s === 'code'); pn.classList.toggle('st-new', s === 'new'); if (!s) return; const c = $('#a-code'); c.value = ''; $('#a-name').required = false; pass.required = s === 'new';
+  if (s === 'new') { pass.value = ''; pass.autocomplete = 'new-password'; } $('[for=a-pass]').textContent = s === 'new' ? 'New password' : 'Password'; $('#ac-t').textContent = s === 'new' ? 'New password' : 'Check your email'; $('#ab').textContent = s === 'new' ? 'Save and log in' : 'Continue'; $('#a-new').textContent = 'Go back'; am.textContent = say; c.focus();
+}
 function tab(t) {
+  stage(''); pass.required = true; $('[for=a-pass]').textContent = 'Password'; $('#a-new').textContent = 'Forgot password?'; $('#a-new').hidden = t !== 'log' || !me.mail;
   const lg = t === 'log'; pn.classList.toggle('lgn', lg);
   $$('#tb button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
   $('#ab').textContent = lg ? 'Log in' : 'Create account'; $('#ac-t').innerHTML = lg ? 'Welcome back' : 'Join Kitzaru';
@@ -79,10 +85,13 @@ $('#ax').onclick = () => ac.close(); $('#ey').onclick = () => eye(pass.type === 
 ac.addEventListener('close', () => { pass.value = ''; eye(false); am.textContent = ''; });
 $('#af').onsubmit = e => { e.preventDefault(); busy($('#ab'), async () => {
   const lg = pn.classList.contains('lgn'); am.textContent = 'One moment';
-  try { await ask(lg ? 'login' : 'signup', { name: $('#a-name').value, email: $('#a-mail').value, password: pass.value }); } catch (x) { am.textContent = x.message; return; }
+  const email = $('#a-mail').value; let r;
+  try { r = await (step ? ask('verify', { email, code: $('#a-code').value, password: pass.value }) : ask(lg ? 'login' : 'signup', { name: $('#a-name').value, email, password: pass.value })); } catch (x) { am.textContent = x.message; return; }
+  if (r.code) { $('#a-new').hidden = false; stage('code', `We sent a code to ${email}. Look in spam too.`); return; }
   pass.value = ''; if (after !== 'pay') { location.href = '/account'; return; }
   after = ''; await load(); ac.close(); openCart(); if (cart.length) $('#co').click();
 }); };
+$('#a-new').onclick = e => { if (step) { tab(pn.classList.contains('lgn') ? 'log' : 'sign'); return; } const m = $('#a-mail'); if (!m.reportValidity()) return; busy(e.currentTarget, async () => { am.textContent = 'One moment'; try { await ask('forgot', { email: m.value }); stage('new', `If ${m.value} has an account, a code is on its way.`); } catch (x) { am.textContent = x.message; } }); };
 $('#goo').onclick = () => { if (!me.google) { am.textContent = 'Google log in is not open yet.'; return; } location.href = '/api/google?next=' + encodeURIComponent(after === 'pay' ? '/?pay=1' : '/account'); };
 ac.addEventListener('close', () => { after = ''; });
 

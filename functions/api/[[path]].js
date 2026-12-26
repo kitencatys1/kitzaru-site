@@ -1,6 +1,6 @@
 // The Kitzaru server: accounts, the shop, game keys and requests. Runs on Cloudflare Pages.
 // It needs a D1 database bound as DB (the tables make themselves). Secrets are set in Cloudflare, never in this file:
-//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   Continue with Google
+//   RESEND_API_KEY                           sends the codes that check an email address, and new passwords
 //   STRIPE_SECRET_KEY                        checkout
 //   STRIPE_WEBHOOK_SECRET                    refunds, and orders where the buyer closed the page too early
 //   GAME_KEY                                 32 bytes in base64, opens the paid games and makes the keys
@@ -40,8 +40,10 @@ async function tables(db) {
         "CREATE TABLE IF NOT EXISTS devices (token TEXT PRIMARY KEY, key_hash TEXT NOT NULL, device TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL, seen INTEGER NOT NULL, UNIQUE (key_hash, device))",
         "CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, title TEXT NOT NULL, idea TEXT NOT NULL, email TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS saves (user_id INTEGER NOT NULL, game TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, game))",
+        "CREATE TABLE IF NOT EXISTS codes (email TEXT PRIMARY KEY, kind TEXT NOT NULL, hash TEXT NOT NULL, codesalt TEXT NOT NULL, name TEXT, pass TEXT, salt TEXT, tries INTEGER NOT NULL, ends INTEGER NOT NULL, sent INTEGER NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, ends INTEGER NOT NULL)"
     ].map(q => db.prepare(q)));
+    try { await db.prepare("ALTER TABLE users ADD COLUMN ok INTEGER NOT NULL DEFAULT 0").run(); } catch { } // it is there already
     made = true;
 }
 async function limit(c, what, max, secs) {
@@ -68,11 +70,28 @@ async function enter(c, id) {
 const mail = s => { const e = String(s || "").trim().toLowerCase(); if (e.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Stop("That email does not look right."); return e; };
 const tidy = (s, n) => String(s || "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, n);
 
+/* an address is checked with a 6 digit code. Nothing changes on an account before the code is right. */
+const mailOn = c => !!c.env.RESEND_API_KEY;
+async function sendCode(c, email, kind, extra = {}) {
+    await limit(c, "code", 10, 3600);
+    const old = await c.db.prepare("SELECT sent, day, n FROM codes WHERE email = ?").bind(email).first(), t = now(), today = Math.floor(t / DAY);
+    if (old && t - old.sent < 45) throw new Stop("A code was sent just now. Wait a minute before you ask for another.", 429);
+    const n = old?.day === today ? old.n + 1 : 1; if (n > 8) throw new Stop("Too many codes for this email today. Try again tomorrow.", 429);
+    let code = ""; while (code.length < 6) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 250) code += b % 10; }
+    const salt = random(16);
+    await c.db.prepare("INSERT OR REPLACE INTO codes (email, kind, hash, codesalt, name, pass, salt, tries, ends, sent, day, n) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)").bind(email, kind, await sha(salt + code), salt, extra.name ?? null, extra.pass ?? null, extra.salt ?? null, t + 900, t, today, n).run();
+    const what = kind === "reset" ? "Your code for a new password" : "Your Kitzaru code";
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + c.env.RESEND_API_KEY.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ from: "Kitzaru Studios <hello@kitzaru.com>", to: [email], subject: `${what}: ${code}`, text: `${what} is ${code}\n\nType it on kitzaru.com. It works for 15 minutes.\n\nDid you not ask for this? Then you can ignore this email.\n\nKitzaru Studios`, html: `<div style="font:16px/1.5 Arial,sans-serif;color:#111;max-width:460px"><p>${what}:</p><p style="font-size:36px;font-weight:700;letter-spacing:6px;margin:12px 0">${code}</p><p>Type it on kitzaru.com. It works for 15 minutes.</p><p style="color:#666">Did you not ask for this? Then you can ignore this email.</p><p>Kitzaru Studios</p></div>` }) });
+    if (!r.ok) { console.error("mail", r.status, await r.text()); await c.db.prepare("DELETE FROM codes WHERE email = ?").bind(email).run(); throw new Stop("The email with your code could not be sent. Try again later, or press Continue with Google.", 502); }
+    return json({ code: true });
+}
+const longEnough = p => { if (p.length < 8 || p.length > 200) throw new Stop("The password needs at least 8 characters."); return p; };
 async function signup(c) {
-    await limit(c, "signup", 8, 3600); const d = await c.body(), email = mail(d.email), pass = String(d.password || ""), name = tidy(d.name, 40);
-    if (!name) throw new Stop("Type your name."); if (pass.length < 8 || pass.length > 200) throw new Stop("The password needs at least 8 characters.");
-    if (await c.db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first()) throw new Stop("This email has an account already. Log in instead.", 409);
-    const salt = random(16), r = await c.db.prepare("INSERT INTO users (email, name, pass, salt, at) VALUES (?, ?, ?, ?, ?)").bind(email, name, await slow(pass, salt), salt, now()).run();
+    await limit(c, "signup", 8, 3600); const d = await c.body(), email = mail(d.email), pass = longEnough(String(d.password || "")), name = tidy(d.name, 40); if (!name) throw new Stop("Type your name.");
+    const u = await c.db.prepare("SELECT id, ok, google FROM users WHERE email = ?").bind(email).first();
+    if (u && (u.ok || u.google || !mailOn(c))) throw new Stop("This email has an account already. Log in instead.", 409);
+    const salt = random(16), h = await slow(pass, salt); if (mailOn(c)) return sendCode(c, email, "sign", { name, pass: h, salt });
+    const r = await c.db.prepare("INSERT INTO users (email, name, pass, salt, at) VALUES (?, ?, ?, ?, ?)").bind(email, name, h, salt, now()).run();
     return json({ ok: true }, 200, [await enter(c, r.meta.last_row_id)]);
 }
 async function login(c) {
@@ -80,33 +99,59 @@ async function login(c) {
     const u = await c.db.prepare("SELECT * FROM users WHERE email = ?").bind(email).first(), h = await slow(pass, u?.salt || "nobody");
     if (u && !u.pass) throw new Stop("This account uses Google. Press Continue with Google.");
     if (!u || !same(h, u.pass)) throw new Stop("The email or password is not right.", 401);
+    if (!u.ok && !u.google && mailOn(c)) return sendCode(c, email, "sign");
+    return json({ ok: true }, 200, [await enter(c, u.id)]);
+}
+/* the answer is the same with and without an account, so nobody can find out who has one */
+async function forgot(c) {
+    await limit(c, "forgot", 8, 3600); if (!mailOn(c)) throw new Stop("New passwords are not open yet.", 503); const email = mail((await c.body()).email);
+    if (await c.db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first()) { try { await sendCode(c, email, "reset"); } catch (e) { if (e.status === 502) throw e; } } return json({ code: true });
+}
+async function verify(c) {
+    await limit(c, "verify", 30, 900); const d = await c.body(), email = mail(d.email), code = String(d.code || "").replace(/\D/g, ""), bad = () => { throw new Stop("That code is not right, or it is too old. Ask for a new one.", 401); };
+    // the try is counted before the code is compared, so many tries at once do not help
+    const r = await c.db.prepare("UPDATE codes SET tries = tries + 1 WHERE email = ? AND ends > ? AND tries < 5 RETURNING *").bind(email, now()).first();
+    if (!r || code.length !== 6 || !same(await sha(r.codesalt + code), r.hash)) bad();
+    let pass = r.pass, salt = r.salt; if (r.kind === "reset") { salt = random(16); pass = await slow(longEnough(String(d.password || "")), salt); }
+    // somebody else may have asked for the same address: the password has to be the one this person typed
+    if (r.kind === "sign" && r.pass && !same(await slow(String(d.password || "").slice(0, 200), r.salt), r.pass)) bad();
+    if (!(await c.db.prepare("UPDATE codes SET ends = 0 WHERE email = ? AND hash = ? AND ends > 0").bind(email, r.hash).run()).meta.changes) bad();
+    let u = await c.db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+    if (!u) { if (!pass) bad(); u = { id: (await c.db.prepare("INSERT INTO users (email, name, pass, salt, ok, at) VALUES (?, ?, ?, ?, 1, ?)").bind(email, r.name || email.split("@")[0], pass, salt, now()).run()).meta.last_row_id }; }
+    else if (pass) await c.db.batch([c.db.prepare("UPDATE users SET ok = 1, name = COALESCE(?, name), pass = ?, salt = ? WHERE id = ?").bind(r.name, pass, salt, u.id), c.db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id)]);
+    else await c.db.prepare("UPDATE users SET ok = 1 WHERE id = ?").bind(u.id).run();
     return json({ ok: true }, 200, [await enter(c, u.id)]);
 }
 async function logout(c) { const t = readCookie(c, "kz"); if (t) await c.db.prepare("DELETE FROM sessions WHERE hash = ?").bind(await sha(t)).run(); return json({ ok: true }, 200, [cookie("kz", "", 0)]); }
 
 const inside = s => /^\/(?![\/\\])[\w\-.\/?=&#]*$/.test(s || "") ? s : "/account";
-const googleOn = c => !!(c.env.GOOGLE_CLIENT_ID && c.env.GOOGLE_CLIENT_SECRET);
+/* Google sends a signed note that says who this is. It needs no secret: the client id is public, and the signature is checked with Google's public keys. */
+const GOOGLE_ID = "64288774714-f8p5g4i0njqec0cvke48gf5lrvutt9h8.apps.googleusercontent.com";
+const slip = (v, age) => `kzg=${v}; Path=/api/google; Max-Age=${age}; HttpOnly; Secure; SameSite=None`; // Google answers from its own address, so this one cookie has to come along from there
 async function google(c) {
-    if (!googleOn(c)) return go("/?account=log&error=google");
-    const state = random(16), check = random(32), next = inside(c.url.searchParams.get("next"));
-    const challenge = b64(new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(check)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    const to = new URL("https://accounts.google.com/o/oauth2/v2/auth"); to.search = new URLSearchParams({ client_id: c.env.GOOGLE_CLIENT_ID.trim(), redirect_uri: c.url.origin + "/api/google/back", response_type: "code", scope: "openid email profile", state, code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account" });
-    return go(to.href, [cookie("kzg", [state, check, encodeURIComponent(next)].join("."), 900, "/api/google")]);
+    const state = random(16), nonce = random(16), next = inside(c.url.searchParams.get("next")), to = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    to.search = new URLSearchParams({ client_id: GOOGLE_ID, redirect_uri: c.url.origin + "/api/google/back", response_type: "id_token", response_mode: "form_post", scope: "openid email profile", state, nonce, prompt: "select_account" });
+    return go(to.href, [slip([state, nonce, encodeURIComponent(next)].join("."), 900)]);
+}
+const b64url = t => unb64(t.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat(-t.length & 3));
+async function googleSays(token, nonce) {
+    const [h, p, g] = String(token || "").split("."); if (!g) return null; const head = JSON.parse(new TextDecoder().decode(b64url(h))); if (head.alg !== "RS256") return null;
+    const r = await fetch("https://www.googleapis.com/oauth2/v3/certs", { cf: { cacheTtl: 3600, cacheEverything: true } }), k = (await r.json()).keys?.find(x => x.kid === head.kid && x.kty === "RSA"); if (!k) return null;
+    const key = await crypto.subtle.importKey("jwk", { kty: "RSA", n: k.n, e: k.e, alg: "RS256", ext: true }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(g), te.encode(h + "." + p)))) return null;
+    const d = JSON.parse(new TextDecoder().decode(b64url(p)));
+    return /^(https:\/\/)?accounts\.google\.com$/.test(d.iss) && d.aud === GOOGLE_ID && d.exp > now() && d.nonce && same(String(d.nonce), nonce) && d.sub && d.email && d.email_verified === true ? d : null;
 }
 async function googleBack(c) {
-    const q = c.url.searchParams, saved = readCookie(c, "kzg"), [state, check] = saved.split("."), next = inside(decodeURIComponent(saved.split(".").slice(2).join(".") || "/account")), clear = cookie("kzg", "", 0, "/api/google"), fail = go("/?account=log&error=google", [clear]);
-    if (!state || !q.get("code") || !same(state, q.get("state") || "")) return fail;
-    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ client_id: c.env.GOOGLE_CLIENT_ID.trim(), client_secret: c.env.GOOGLE_CLIENT_SECRET.trim(), code: q.get("code"), code_verifier: check, grant_type: "authorization_code", redirect_uri: c.url.origin + "/api/google/back" }) });
-    if (!r.ok) { console.error("google", r.status, await r.text()); return fail; }
-    // the token comes straight from Google over https, so its contents can be read without checking the signature
-    let g; try { const p = (await r.json()).id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); g = JSON.parse(new TextDecoder().decode(unb64(p + "=".repeat(-p.length & 3)))); } catch { return fail; }
-    if (!/^(https:\/\/)?accounts\.google\.com$/.test(g.iss) || g.aud !== c.env.GOOGLE_CLIENT_ID.trim() || g.exp < now() || !g.sub || !g.email || g.email_verified !== true) return fail;
+    const saved = readCookie(c, "kzg"), [state, nonce] = saved.split("."), next = inside(decodeURIComponent(saved.split(".").slice(2).join(".") || "/account")), clear = slip("", 0), fail = go("/?account=log&error=google", [clear]);
+    if (c.request.method !== "POST" || !state || !nonce) return fail; const q = new URLSearchParams((await c.request.text()).slice(0, 20000)); if (!same(state, q.get("state") || "")) return fail;
+    let g = null; try { g = await googleSays(q.get("id_token"), nonce); } catch (e) { console.error("google", e); } if (!g) return fail;
     const email = g.email.toLowerCase(); let u = await c.db.prepare("SELECT * FROM users WHERE google = ?").bind(g.sub).first();
     if (!u) {
         u = await c.db.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
-        // Google proves whose address this is. Whoever made the account with only a password did not, so that password stops working.
-        if (u) await c.db.batch([c.db.prepare("UPDATE users SET google = ?, name = ?, pass = NULL, salt = NULL WHERE id = ?").bind(g.sub, tidy(g.given_name || g.name, 40) || u.name, u.id), c.db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id)]);
-        else u = { id: (await c.db.prepare("INSERT INTO users (email, name, google, at) VALUES (?, ?, ?, ?)").bind(email, tidy(g.given_name || g.name, 40) || email.split("@")[0], g.sub, now()).run()).meta.last_row_id };
+        // Google proves whose address this is. A password made without checking the address does not, so that one stops working.
+        if (u) await c.db.batch([c.db.prepare("UPDATE users SET google = ?, name = ?, ok = 1, pass = CASE WHEN ok = 1 THEN pass END, salt = CASE WHEN ok = 1 THEN salt END WHERE id = ?").bind(g.sub, tidy(g.given_name || g.name, 40) || u.name, u.id), c.db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id)]);
+        else u = { id: (await c.db.prepare("INSERT INTO users (email, name, google, ok, at) VALUES (?, ?, ?, 1, ?)").bind(email, tidy(g.given_name || g.name, 40) || email.split("@")[0], g.sub, now()).run()).meta.last_row_id };
     }
     return go(next, [clear, await enter(c, u.id)]);
 }
@@ -219,14 +264,14 @@ async function save(c) {
     if (c.request.method === "PUT") { const t = String((await c.body(300000)).data || ""); if (t.length < 4 || t.length > 250000) throw new Stop("Too big."); await c.db.prepare("INSERT OR REPLACE INTO saves (user_id, game, data, at) VALUES (?, ?, ?, ?)").bind(u.id, g, t, now()).run(); return json({ ok: true }); }
     const r = await c.db.prepare("SELECT data FROM saves WHERE user_id = ? AND game = ?").bind(u.id, g).first(); return r ? json({ project: r }) : json({ error: "Nothing saved yet." }, 404);
 }
-async function me(c) { const u = await who(c); return json({ user: u ? { username: u.name, owner: owner(c, u), games: await owned(c, u) } : null, google: googleOn(c), shop: shopOn(c) }); }
+async function me(c) { const u = await who(c); return json({ user: u ? { username: u.name, owner: owner(c, u), games: await owned(c, u) } : null, google: true, mail: mailOn(c), shop: shopOn(c) }); }
 
 const R = {
-    "GET me": me, "POST signup": signup, "POST login": login, "POST logout": logout, "GET google": google, "GET google/back": googleBack,
+    "GET me": me, "POST signup": signup, "POST login": login, "POST logout": logout, "POST verify": verify, "POST forgot": forgot, "GET google": google, "GET google/back": googleBack, "POST google/back": googleBack,
     "POST checkout": checkout, "POST paid": paid, "POST stripe": hook, "GET library": library, "GET download": download, "GET pack": pack, "GET computers": computers, "POST computers": computers,
     "POST key/activate": activate, "POST key/check": check, "POST request": request, "GET requests": requests, "POST requests": requests, "GET projects/hamsterydoo2": save, "PUT projects/hamsterydoo2": save
 };
-const FREE = ["POST stripe", "POST key/activate", "POST key/check"]; // these come from programs, not from our pages
+const FREE = ["POST google/back", "POST stripe", "POST key/activate", "POST key/check"]; // these come from programs, not from our pages
 export async function onRequest({ request, env, params, waitUntil }) {
     const url = new URL(request.url), id = request.method + " " + [].concat(params.path || []).join("/"), run = R[id]; if (!run) return json({ error: "Not found." }, 404);
     if (request.method !== "GET" && !FREE.includes(id) && request.headers.get("Origin") !== url.origin) return json({ error: "Not allowed." }, 403);
