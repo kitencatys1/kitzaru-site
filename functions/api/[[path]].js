@@ -1,0 +1,234 @@
+// The Kitzaru server: accounts, the shop, game keys and requests. Runs on Cloudflare Pages.
+// It needs a D1 database bound as DB (the tables make themselves). Secrets are set in Cloudflare, never in this file:
+//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   Continue with Google
+//   STRIPE_SECRET_KEY                        checkout
+//   STRIPE_WEBHOOK_SECRET                    refunds, and orders where the buyer closed the page too early
+//   GAME_KEY                                 32 bytes in base64, opens the paid games and makes the keys
+//   OWNER_EMAIL                              this Google account sees the requests and has every game
+import list from "../_lib/downloads.js";
+
+const GAMES = {
+    "liminality-pools": { name: "Liminality Pools", cents: 399, code: "POOL", image: "liminality-pools-cover" },
+    "paper-sky": { name: "Paper Sky", cents: 499, code: "PSKY", image: "paper-sky-scissors" },
+    "hamsterydoo-2": { name: "HamsteryDoo V2", cents: 699, code: "HDOO", image: "hamsterydoo-2-cover" }
+};
+const DAY = 86400, SESSION = 60 * DAY, DEVICES = 3, OWNER_DEVICES = 20;
+const te = new TextEncoder(), now = () => Math.floor(Date.now() / 1000);
+const json = (o, status = 200, cookies = []) => { const r = new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } }); cookies.forEach(c => r.headers.append("Set-Cookie", c)); return r; };
+const go = (to, cookies = []) => { const r = new Response(null, { status: 302, headers: { Location: to, "Cache-Control": "no-store" } }); cookies.forEach(c => r.headers.append("Set-Cookie", c)); return r; };
+class Stop extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
+
+const hex = u => [...u].map(b => b.toString(16).padStart(2, "0")).join("");
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const random = (n = 32) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const sha = async t => hex(new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(t))));
+async function hmac(key, text) { const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); return new Uint8Array(await crypto.subtle.sign("HMAC", k, te.encode(text))); }
+function same(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+async function slow(password, salt) { const k = await crypto.subtle.importKey("raw", te.encode(password), "PBKDF2", false, ["deriveBits"]); return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: te.encode(salt), iterations: 100000 }, k, 256))); }
+
+let made = false;
+async function tables(db) {
+    if (made) return;
+    await db.batch([
+        "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, pass TEXT, salt TEXT, google TEXT UNIQUE, at INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, ends INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id)",
+        "CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, payment TEXT, status TEXT NOT NULL, cents INTEGER NOT NULL, at INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS orders_payment ON orders (payment)",
+        "CREATE TABLE IF NOT EXISTS keys (hash TEXT PRIMARY KEY, order_id TEXT NOT NULL, user_id INTEGER NOT NULL, game TEXT NOT NULL, good INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL, UNIQUE (order_id, game))",
+        "CREATE INDEX IF NOT EXISTS keys_user ON keys (user_id)",
+        "CREATE TABLE IF NOT EXISTS devices (token TEXT PRIMARY KEY, key_hash TEXT NOT NULL, device TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL, seen INTEGER NOT NULL, UNIQUE (key_hash, device))",
+        "CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, title TEXT NOT NULL, idea TEXT NOT NULL, email TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS saves (user_id INTEGER NOT NULL, game TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, game))",
+        "CREATE TABLE IF NOT EXISTS limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, ends INTEGER NOT NULL)"
+    ].map(q => db.prepare(q)));
+    made = true;
+}
+async function limit(c, what, max, secs) {
+    const k = what + "|" + c.ip, t = now();
+    const r = await c.db.prepare("INSERT INTO limits (k, n, ends) VALUES (?1, 1, ?2) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN ends <= ?3 THEN 1 ELSE n + 1 END, ends = CASE WHEN ends <= ?3 THEN ?2 ELSE ends END RETURNING n").bind(k, t + secs, t).first();
+    if (Math.random() < .02) await c.db.prepare("DELETE FROM limits WHERE ends <= ?").bind(t).run();
+    if (r.n > max) throw new Stop("Too many tries. Wait a little and try again.", 429);
+}
+
+/* ---------- accounts ---------- */
+const cookie = (name, value, age, path = "/") => `${name}=${value}; Path=${path}; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
+const readCookie = (c, name) => new RegExp("(?:^|;\\s*)" + name + "=([^;]+)").exec(c.request.headers.get("Cookie") || "")?.[1] || "";
+async function who(c) {
+    const t = readCookie(c, "kz"); if (!t) return null;
+    return c.db.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.ends > ?").bind(await sha(t), now()).first();
+}
+const must = u => { if (!u) throw new Stop("Log in first.", 401); return u; };
+/* only an address that Google has checked counts as the owner */
+const owner = (c, u) => !!u?.google && !!c.env.OWNER_EMAIL && u.email === String(c.env.OWNER_EMAIL).trim().toLowerCase();
+async function enter(c, id) {
+    const t = random(); await c.db.batch([c.db.prepare("DELETE FROM sessions WHERE ends <= ?").bind(now()), c.db.prepare("INSERT INTO sessions (hash, user_id, ends) VALUES (?, ?, ?)").bind(await sha(t), id, now() + SESSION)]);
+    return cookie("kz", t, SESSION);
+}
+const mail = s => { const e = String(s || "").trim().toLowerCase(); if (e.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Stop("That email does not look right."); return e; };
+const tidy = (s, n) => String(s || "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, n);
+
+async function signup(c) {
+    await limit(c, "signup", 8, 3600); const d = await c.body(), email = mail(d.email), pass = String(d.password || ""), name = tidy(d.name, 40);
+    if (!name) throw new Stop("Type your name."); if (pass.length < 8 || pass.length > 200) throw new Stop("The password needs at least 8 characters.");
+    if (await c.db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first()) throw new Stop("This email has an account already. Log in instead.", 409);
+    const salt = random(16), r = await c.db.prepare("INSERT INTO users (email, name, pass, salt, at) VALUES (?, ?, ?, ?, ?)").bind(email, name, await slow(pass, salt), salt, now()).run();
+    return json({ ok: true }, 200, [await enter(c, r.meta.last_row_id)]);
+}
+async function login(c) {
+    await limit(c, "login", 15, 900); const d = await c.body(), email = mail(d.email), pass = String(d.password || "").slice(0, 200);
+    const u = await c.db.prepare("SELECT * FROM users WHERE email = ?").bind(email).first(), h = await slow(pass, u?.salt || "nobody");
+    if (u && !u.pass) throw new Stop("This account uses Google. Press Continue with Google.");
+    if (!u || !same(h, u.pass)) throw new Stop("The email or password is not right.", 401);
+    return json({ ok: true }, 200, [await enter(c, u.id)]);
+}
+async function logout(c) { const t = readCookie(c, "kz"); if (t) await c.db.prepare("DELETE FROM sessions WHERE hash = ?").bind(await sha(t)).run(); return json({ ok: true }, 200, [cookie("kz", "", 0)]); }
+
+const inside = s => /^\/(?![\/\\])[\w\-.\/?=&#]*$/.test(s || "") ? s : "/account";
+const googleOn = c => !!(c.env.GOOGLE_CLIENT_ID && c.env.GOOGLE_CLIENT_SECRET);
+async function google(c) {
+    if (!googleOn(c)) return go("/?account=log&error=google");
+    const state = random(16), check = random(32), next = inside(c.url.searchParams.get("next"));
+    const challenge = b64(new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(check)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const to = new URL("https://accounts.google.com/o/oauth2/v2/auth"); to.search = new URLSearchParams({ client_id: c.env.GOOGLE_CLIENT_ID.trim(), redirect_uri: c.url.origin + "/api/google/back", response_type: "code", scope: "openid email profile", state, code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account" });
+    return go(to.href, [cookie("kzg", [state, check, encodeURIComponent(next)].join("."), 900, "/api/google")]);
+}
+async function googleBack(c) {
+    const q = c.url.searchParams, saved = readCookie(c, "kzg"), [state, check] = saved.split("."), next = inside(decodeURIComponent(saved.split(".").slice(2).join(".") || "/account")), clear = cookie("kzg", "", 0, "/api/google"), fail = go("/?account=log&error=google", [clear]);
+    if (!state || !q.get("code") || !same(state, q.get("state") || "")) return fail;
+    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ client_id: c.env.GOOGLE_CLIENT_ID.trim(), client_secret: c.env.GOOGLE_CLIENT_SECRET.trim(), code: q.get("code"), code_verifier: check, grant_type: "authorization_code", redirect_uri: c.url.origin + "/api/google/back" }) });
+    if (!r.ok) { console.error("google", r.status, await r.text()); return fail; }
+    // the token comes straight from Google over https, so its contents can be read without checking the signature
+    let g; try { const p = (await r.json()).id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); g = JSON.parse(new TextDecoder().decode(unb64(p + "=".repeat(-p.length & 3)))); } catch { return fail; }
+    if (!/^(https:\/\/)?accounts\.google\.com$/.test(g.iss) || g.aud !== c.env.GOOGLE_CLIENT_ID.trim() || g.exp < now() || !g.sub || !g.email || g.email_verified !== true) return fail;
+    const email = g.email.toLowerCase(); let u = await c.db.prepare("SELECT * FROM users WHERE google = ?").bind(g.sub).first();
+    if (!u) {
+        u = await c.db.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+        // Google proves whose address this is. Whoever made the account with only a password did not, so that password stops working.
+        if (u) await c.db.batch([c.db.prepare("UPDATE users SET google = ?, name = ?, pass = NULL, salt = NULL WHERE id = ?").bind(g.sub, tidy(g.given_name || g.name, 40) || u.name, u.id), c.db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id)]);
+        else u = { id: (await c.db.prepare("INSERT INTO users (email, name, google, at) VALUES (?, ?, ?, ?)").bind(email, tidy(g.given_name || g.name, 40) || email.split("@")[0], g.sub, now()).run()).meta.last_row_id };
+    }
+    return go(next, [clear, await enter(c, u.id)]);
+}
+
+/* ---------- keys: worked out from the secret, the database only holds their hashes ---------- */
+const master = env => { try { const k = unb64(String(env.GAME_KEY || "").trim()); return k.length === 32 ? k : null; } catch { return null; } };
+const ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+async function keyOf(env, ref, game) { const h = await hmac(master(env), `key|${ref}|${game}`); let s = GAMES[game].code; for (let i = 0; i < 20; i++) s += (i % 5 ? "" : "-") + ABC[h[i] & 31]; return s; }
+const openKey = async (env, game) => b64(await hmac(master(env), "open|" + game));
+function cleanKey(k) {
+    const s = String(k || "").toUpperCase().replace(/[^0-9A-Z]/g, ""), g = Object.keys(GAMES).find(x => s.startsWith(GAMES[x].code)); if (!g) return null;
+    const r = s.slice(4).replace(/O/g, "0").replace(/[IL]/g, "1"); return r.length === 20 ? { game: g, key: GAMES[g].code + "-" + r.match(/.{5}/g).join("-") } : null;
+}
+const shopOn = c => !!(c.env.STRIPE_SECRET_KEY && master(c.env));
+
+/* ---------- the shop ---------- */
+async function stripe(c, path, data) {
+    const r = await fetch("https://api.stripe.com/v1/" + path, { method: data ? "POST" : "GET", headers: { Authorization: "Bearer " + c.env.STRIPE_SECRET_KEY.trim() }, body: data ? new URLSearchParams(data) : undefined }), j = await r.json();
+    if (!r.ok) { console.error("stripe", r.status, j?.error?.message); throw new Stop("The payment page did not open. Try again in a moment.", 502); } return j;
+}
+const owned = async (c, u) => owner(c, u) ? Object.keys(GAMES) : (await c.db.prepare("SELECT DISTINCT game FROM keys WHERE user_id = ? AND good = 1").bind(u.id).all()).results.map(r => r.game);
+async function checkout(c) {
+    const u = must(await who(c)); if (!shopOn(c)) throw new Stop("Checkout is not open yet. Nothing was charged.", 503); await limit(c, "checkout", 20, 3600);
+    const d = await c.body(), mine = await owned(c, u), want = [...new Set(Array.isArray(d.games) ? d.games : [])].filter(g => Object.hasOwn(GAMES, g));
+    const buy = want.filter(g => !mine.includes(g)); if (!want.length) throw new Stop("Your cart is empty."); if (!buy.length) throw new Stop("You have these games already. They are in your account.", 409);
+    const p = { mode: "payment", customer_email: u.email, client_reference_id: String(u.id), success_url: c.url.origin + "/account?paid={CHECKOUT_SESSION_ID}", cancel_url: c.url.origin + "/?cart=1", "metadata[user]": String(u.id), "metadata[games]": buy.join(","), "custom_text[submit][message]": "You get your key right after paying. By paying you ask for the game at once and agree that you lose the 14 day right to withdraw." };
+    buy.forEach((g, i) => { const k = `line_items[${i}]`; p[k + "[quantity]"] = "1"; p[k + "[price_data][currency]"] = "usd"; p[k + "[price_data][unit_amount]"] = String(GAMES[g].cents); p[k + "[price_data][product_data][name]"] = GAMES[g].name; p[k + "[price_data][product_data][images][0]"] = `https://kitzaru.com/img/${GAMES[g].image}.jpg`; });
+    return json({ url: (await stripe(c, "checkout/sessions", p)).url });
+}
+async function deliver(c, s) {
+    if (s.payment_status !== "paid" || !s.metadata?.user || !s.metadata?.games) return false; const uid = Number(s.metadata.user), t = now();
+    const q = [c.db.prepare("INSERT OR IGNORE INTO orders (id, user_id, payment, status, cents, at) VALUES (?, ?, ?, 'paid', ?, ?)").bind(s.id, uid, String(s.payment_intent || ""), s.amount_total | 0, t)];
+    for (const g of s.metadata.games.split(",")) if (Object.hasOwn(GAMES, g)) q.push(c.db.prepare("INSERT OR IGNORE INTO keys (hash, order_id, user_id, game, at) VALUES (?, ?, ?, ?, ?)").bind(await sha(await keyOf(c.env, s.id, g)), s.id, uid, g, t));
+    await c.db.batch(q); return true;
+}
+async function paid(c) { const u = must(await who(c)), id = String((await c.body()).id || ""); if (!shopOn(c) || !/^cs_[A-Za-z0-9_]{10,120}$/.test(id)) throw new Stop("That order was not found.", 404); await limit(c, "paid", 40, 3600); const s = await stripe(c, "checkout/sessions/" + id); if (s.metadata?.user !== String(u.id)) throw new Stop("That order was not found.", 404); return json({ ok: await deliver(c, s) }); }
+async function hook(c) {
+    const text = await c.request.text(), head = c.request.headers.get("Stripe-Signature") || "", sec = String(c.env.STRIPE_WEBHOOK_SECRET || "").trim(), t = /(?:^|,)t=(\d+)/.exec(head)?.[1];
+    if (!sec || !t || Math.abs(now() - t) > 300) return json({ error: "no" }, 400);
+    const good = hex(await hmac(te.encode(sec), t + "." + text)); if (![...head.matchAll(/v1=([0-9a-f]{64})/g)].some(m => same(m[1], good))) return json({ error: "no" }, 400);
+    const e = JSON.parse(text), o = e.data.object;
+    if (e.type === "checkout.session.completed" || e.type === "checkout.session.async_payment_succeeded") await deliver(c, o);
+    if (e.type === "charge.refunded" && o.refunded && o.payment_intent) {
+        const r = await c.db.prepare("SELECT id FROM orders WHERE payment = ?").bind(o.payment_intent).first();
+        if (r) await c.db.batch([c.db.prepare("UPDATE orders SET status = 'refunded' WHERE id = ?").bind(r.id), c.db.prepare("DELETE FROM devices WHERE key_hash IN (SELECT hash FROM keys WHERE order_id = ?)").bind(r.id), c.db.prepare("UPDATE keys SET good = 0 WHERE order_id = ?").bind(r.id)]);
+    }
+    return json({ ok: true });
+}
+
+/* ---------- the account page ---------- */
+const files = g => Object.fromEntries(["win", "mac"].filter(o => list[g]?.[o]).map(o => [o, list[g][o].size]));
+async function library(c) {
+    const u = must(await who(c)), out = []; const own = owner(c, u);
+    if (master(c.env)) {
+        const seen = new Set(); for (const r of (await c.db.prepare("SELECT order_id, game, at FROM keys WHERE user_id = ? AND good = 1 ORDER BY at DESC").bind(u.id).all()).results) if (!seen.has(r.game)) { seen.add(r.game); out.push({ game: r.game, key: await keyOf(c.env, r.order_id, r.game), files: files(r.game) }); }
+        if (own) for (const g in GAMES) if (!seen.has(g)) { const key = await keyOf(c.env, "owner|" + u.id, g); await c.db.prepare("INSERT OR IGNORE INTO keys (hash, order_id, user_id, game, at) VALUES (?, ?, ?, ?, ?)").bind(await sha(key), "owner|" + u.id, u.id, g, now()).run(); out.push({ game: g, key, files: files(g) }); }
+    }
+    return json({ name: u.name, email: u.email, owner: own, games: out });
+}
+async function download(c) {
+    const u = await who(c), g = c.url.searchParams.get("game"), os = c.url.searchParams.get("os") === "mac" ? "mac" : "win"; if (!u) return go("/?account=log");
+    if (!Object.hasOwn(GAMES, g || "") || !(await owned(c, u)).includes(g) || !list[g]?.[os]) return go("/account"); return whole(c, list[g][os]);
+}
+/* one file out of several: Cloudflare takes at most 25 MB a file */
+function whole(c, f) {
+    const { readable, writable } = typeof FixedLengthStream === "undefined" ? new TransformStream() : new FixedLengthStream(f.size);
+    c.wait((async () => { try { for (const p of f.parts) { const r = await c.env.ASSETS.fetch(new URL("/files/" + p, c.url)); if (!r.ok) throw new Error(p + " " + r.status); await r.body.pipeTo(writable, { preventClose: true }); } await writable.close(); } catch (e) { console.error("download", e); await writable.abort(e).catch(() => { }); } })());
+    return new Response(readable, { headers: { "Content-Type": "application/octet-stream", "Content-Length": String(f.size), "Content-Disposition": `attachment; filename="${f.name || "game.dat"}"`, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
+}
+/* updates for installed games: locked, so anyone may have it */
+async function pack(c) { const f = list[c.url.searchParams.get("game")]?.pack; if (!f) throw new Stop("Not found.", 404); await limit(c, "pack", 12, 3600); return whole(c, f); }
+
+/* ---------- the installed games ask here ---------- */
+async function activate(c) {
+    await limit(c, "activate", 30, 3600); const d = await c.body(), k = cleanKey(d.key), device = String(d.device || ""), bad = m => json({ ok: false, error: m });
+    if (!/^[0-9a-f]{64}$/.test(device) || !Object.hasOwn(GAMES, d.game || "")) return bad("This version of the game is too old. Download it again."); if (!master(c.env)) return bad("The shop is not open yet.");
+    if (!k) return bad("That is not a Kitzaru key. It looks like " + GAMES[d.game].code + "-XXXXX-XXXXX-XXXXX-XXXXX"); if (k.game !== d.game) return bad(`This key is for ${GAMES[k.game].name}.`);
+    const hash = await sha(k.key), r = await c.db.prepare("SELECT * FROM keys WHERE hash = ? AND good = 1").bind(hash).first(); if (!r) return bad("This key does not exist. Check every letter.");
+    const old = (await c.db.prepare("SELECT device FROM devices WHERE key_hash = ?").bind(hash).all()).results, max = r.order_id.startsWith("owner|") ? OWNER_DEVICES : DEVICES;
+    if (!old.some(x => x.device === device) && old.length >= max) return bad(`This key is used on ${max} computers already. Remove one in your account.`);
+    const token = random(), t = now(); await c.db.prepare("INSERT OR REPLACE INTO devices (token, key_hash, device, name, at, seen) VALUES (?, ?, ?, ?, ?, ?)").bind(await sha(token), hash, device, tidy(d.name, 40) || "Computer", t, t).run();
+    return json({ ok: true, token, open: await openKey(c.env, d.game) });
+}
+async function check(c) {
+    const d = await c.body(), h = await sha(String(d.token || "")), r = await c.db.prepare("SELECT d.token FROM devices d JOIN keys k ON k.hash = d.key_hash WHERE d.token = ? AND d.device = ? AND k.good = 1").bind(h, String(d.device || "")).first();
+    if (!r) return json({ ok: false, gone: true }); await c.db.prepare("UPDATE devices SET seen = ? WHERE token = ?").bind(now(), h).run(); const p = Object.hasOwn(list, d.game || "") ? list[d.game].pack : null; return json({ ok: true, pack: p && { n: p.n, size: p.size, url: p.url } });
+}
+async function computers(c) {
+    const u = must(await who(c));
+    if (c.request.method === "POST") { const d = await c.body(); await c.db.prepare("DELETE FROM devices WHERE token = ? AND key_hash IN (SELECT hash FROM keys WHERE user_id = ?)").bind(String(d.id || ""), u.id).run(); }
+    return json({ computers: (await c.db.prepare("SELECT d.token AS id, d.name, d.seen, k.game FROM devices d JOIN keys k ON k.hash = d.key_hash WHERE k.user_id = ? ORDER BY d.seen DESC").bind(u.id).all()).results });
+}
+
+/* ---------- requests ---------- */
+async function request(c) {
+    await limit(c, "request", 6, 3600); const d = await c.body(), kind = ["Game", "Website", "App"].includes(d.kind) ? d.kind : "Game", title = tidy(d.title, 120), idea = tidy(d.idea, 5000), email = mail(d.email); if (!title || !idea) throw new Stop("Type a title and your idea.");
+    await c.db.prepare("INSERT INTO requests (kind, title, idea, email, at) VALUES (?, ?, ?, ?, ?)").bind(kind, title, idea, email, now()).run(); return json({ ok: true });
+}
+async function requests(c) {
+    if (!owner(c, await who(c))) throw new Stop("Not found.", 404);
+    if (c.request.method === "POST") { const d = await c.body(); await c.db.prepare("UPDATE requests SET done = ? WHERE id = ?").bind(d.done ? 1 : 0, d.id | 0).run(); }
+    return json({ requests: (await c.db.prepare("SELECT * FROM requests ORDER BY done, at DESC LIMIT 200").all()).results });
+}
+
+/* the browser HamsteryDoo keeps its save in the account */
+async function save(c) {
+    const u = must(await who(c)), g = "hamsterydoo-2";
+    if (c.request.method === "PUT") { const t = String((await c.body(300000)).data || ""); if (t.length < 4 || t.length > 250000) throw new Stop("Too big."); await c.db.prepare("INSERT OR REPLACE INTO saves (user_id, game, data, at) VALUES (?, ?, ?, ?)").bind(u.id, g, t, now()).run(); return json({ ok: true }); }
+    const r = await c.db.prepare("SELECT data FROM saves WHERE user_id = ? AND game = ?").bind(u.id, g).first(); return r ? json({ project: r }) : json({ error: "Nothing saved yet." }, 404);
+}
+async function me(c) { const u = await who(c); return json({ user: u ? { username: u.name, owner: owner(c, u), games: await owned(c, u) } : null, google: googleOn(c), shop: shopOn(c) }); }
+
+const R = {
+    "GET me": me, "POST signup": signup, "POST login": login, "POST logout": logout, "GET google": google, "GET google/back": googleBack,
+    "POST checkout": checkout, "POST paid": paid, "POST stripe": hook, "GET library": library, "GET download": download, "GET pack": pack, "GET computers": computers, "POST computers": computers,
+    "POST key/activate": activate, "POST key/check": check, "POST request": request, "GET requests": requests, "POST requests": requests, "GET projects/hamsterydoo2": save, "PUT projects/hamsterydoo2": save
+};
+const FREE = ["POST stripe", "POST key/activate", "POST key/check"]; // these come from programs, not from our pages
+export async function onRequest({ request, env, params, waitUntil }) {
+    const url = new URL(request.url), id = request.method + " " + [].concat(params.path || []).join("/"), run = R[id]; if (!run) return json({ error: "Not found." }, 404);
+    if (request.method !== "GET" && !FREE.includes(id) && request.headers.get("Origin") !== url.origin) return json({ error: "Not allowed." }, 403);
+    if (!env.DB) return id === "GET me" ? json({ user: null, google: false, shop: false, off: true }) : id.startsWith("GET google") ? go("/?account=log&error=google") : json({ error: "Accounts are not open yet. Nothing was saved." }, 503);
+    const c = { request, env, url, db: env.DB, wait: p => waitUntil?.(p), ip: request.headers.get("CF-Connecting-IP") || "?", async body(max = 20000) { const t = await request.text(); if (t.length > max) throw new Stop("Too big.", 413); try { const o = JSON.parse(t || "{}"); return o && typeof o === "object" ? o : {}; } catch { throw new Stop("That did not arrive right. Try again."); } } };
+    try { await tables(c.db); return await run(c); } catch (e) { if (e instanceof Stop) return json({ error: e.message }, e.status); console.error(id, e); return json({ error: "Something went wrong. Try again in a moment." }, 500); }
+}

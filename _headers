@@ -1,0 +1,10 @@
+/files/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
+/games/*
+  X-Robots-Tag: noindex
+/account
+  X-Robots-Tag: noindex
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

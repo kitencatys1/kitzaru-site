@@ -48,12 +48,19 @@ $$('.add').forEach(b => b.onclick = () => { if (!cart.includes(b.dataset.id)) { 
 $('#cl').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { cart = cart.filter(k => k !== b.dataset.rm); showCart(); $('#cx').focus(); } };
 $('#cb').onclick = openCart; $('#cx').onclick = () => ct.close();
 $('#cv').onclick = () => { ct.close(); $('#games').scrollIntoView(); };
-/* no payment service is connected yet */
-$('#co').onclick = () => { $('#cm').textContent = 'Checkout is not open yet. Nothing was charged.'; };
+/* the server: accounts, orders and requests */
+const ask = async (what, data) => { let r, j; try { r = await fetch('/api/' + what, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : undefined); j = await r.json(); } catch { throw new Error('No connection. Try again in a moment.'); } if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Try again.'), { status: r.status }); return j; };
+const busy = async (b, f) => { if (b.disabled) return; b.disabled = true; try { await f(); } finally { b.disabled = false; } };
+let me = { user: null }, after = '';
+$('#co').onclick = e => busy(e.currentTarget, async () => {
+  const say = t => { $('#cm').textContent = t; };
+  if (!me.user && !me.off) { ct.close(); after = 'pay'; openAc('sign'); return; }
+  say('One moment'); try { location.href = (await ask('checkout', { games: cart })).url; } catch (x) { say(x.message); if (x.status === 401) { me.user = null; ct.close(); after = 'pay'; openAc('log'); } }
+});
 showCart();
 /* game pages link here with ?add=name */
 const add = new URLSearchParams(location.search).get('add');
-if (add && Object.hasOwn(shop, add)) { if (!cart.includes(add)) { cart.push(add); showCart(); } openCart(); try { history.replaceState(null, '', location.pathname + location.hash); } catch {} }
+if (add && Object.hasOwn(shop, add)) { if (!cart.includes(add)) { cart.push(add); showCart(); } openCart(); }
 
 /* account window */
 const ac = $('#ac'), pn = $('#pn2'), pass = $('#a-pass'), am = $('#am');
@@ -61,20 +68,39 @@ function eye(show) { pass.type = show ? 'text' : 'password'; $('#ey').setAttribu
 function tab(t) {
   const lg = t === 'log'; pn.classList.toggle('lgn', lg);
   $$('#tb button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
-  $('#ab').textContent = lg ? 'Log in' : 'Create account'; $('#fg').hidden = !lg; $('#ac-t').innerHTML = lg ? 'Welcome back' : 'Join Kitzaru';
+  $('#ab').textContent = lg ? 'Log in' : 'Create account'; $('#ac-t').innerHTML = lg ? 'Welcome back' : 'Join Kitzaru';
   $('#a-name').required = !lg; pass.autocomplete = lg ? 'current-password' : 'new-password'; am.textContent = '';
 }
-$$('[data-ac]').forEach(b => b.addEventListener('click', () => { menu.classList.remove('on'); mb.setAttribute('aria-expanded', false); tab(b.dataset.ac); ac.showModal(); }));
+function openAc(t) { menu.classList.remove('on'); mb.setAttribute('aria-expanded', false); if (me.user) { location.href = '/account'; return; } tab(t); if (!ac.open) ac.showModal(); }
+$$('[data-ac]').forEach(b => b.addEventListener('click', () => openAc(b.dataset.ac)));
 $$('#tb button').forEach(b => b.onclick = () => tab(b.dataset.t));
 $('#ax').onclick = () => ac.close(); $('#ey').onclick = () => eye(pass.type === 'password');
 [ac, ct].forEach(d => d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } }));
 ac.addEventListener('close', () => { pass.value = ''; eye(false); am.textContent = ''; });
-/* no account server is connected yet: nothing typed here is sent or saved */
-const soon = () => { am.textContent = 'Accounts are not open yet. Nothing was saved.'; };
-$('#af').onsubmit = e => { e.preventDefault(); pass.value = ''; soon(); };
-$('#goo').onclick = soon; $('#fg').onclick = soon;
+$('#af').onsubmit = e => { e.preventDefault(); busy($('#ab'), async () => {
+  const lg = pn.classList.contains('lgn'); am.textContent = 'One moment';
+  try { await ask(lg ? 'login' : 'signup', { name: $('#a-name').value, email: $('#a-mail').value, password: pass.value }); } catch (x) { am.textContent = x.message; return; }
+  pass.value = ''; if (after !== 'pay') { location.href = '/account'; return; }
+  after = ''; await load(); ac.close(); openCart(); if (cart.length) $('#co').click();
+}); };
+$('#goo').onclick = () => { if (!me.google) { am.textContent = 'Google log in is not open yet.'; return; } location.href = '/api/google?next=' + encodeURIComponent(after === 'pay' ? '/?pay=1' : '/account'); };
+ac.addEventListener('close', () => { after = ''; });
 
 /* request form */
 $$('.kd button').forEach(b => b.onclick = () => $$('.kd button').forEach(x => x.setAttribute('aria-pressed', x === b)));
-$('#fm').onsubmit = e => { e.preventDefault(); $('#fm .ms').textContent = 'Requests are not open yet. Nothing was sent.'; };
+$('#fm').onsubmit = e => { e.preventDefault(); const f = e.target, say = t => { $('.ms', f).textContent = t; }; busy($('[type=submit]', f), async () => { say('Sending'); try { await ask('request', { kind: $('.kd [aria-pressed=true]').textContent, title: $('#r-title').value, idea: $('#r-idea').value, email: $('#r-mail').value }); f.reset(); say('Sent. We will answer by email.'); } catch (x) { say(x.status === 503 ? 'Requests are not open yet. Nothing was sent.' : x.message); } }); };
+
+/* who is here? */
+async function load() {
+  try { me = await ask('me'); } catch { me = { user: null, off: true }; }
+  $$('[data-ac=log]').forEach(b => { b.hidden = !!me.user; });
+  $$('[data-ac=sign]').forEach(b => { const t = [...b.childNodes].find(n => n.nodeType === 3); t.data = me.user ? 'Account' : 'Sign up'; });
+  const mine = me.user?.games || []; if (cart.some(k => mine.includes(k))) { cart = cart.filter(k => !mine.includes(k)); showCart(); }
+  $$('.add').forEach(b => { if (mine.includes(b.dataset.id)) { b.classList.add('in'); $('span', b).textContent = 'Yours, get it'; b.setAttribute('aria-label', 'Get ' + shop[b.dataset.id].n); b.onclick = () => { location.href = '/account'; }; } });
+}
+load().then(() => {
+  const q = new URLSearchParams(location.search), a = q.get('account'); if (![...q.keys()].length) return; history.replaceState(null, '', location.pathname + location.hash);
+  if (a) { openAc(a === 'log' ? 'log' : 'sign'); if (q.get('error') === 'google') am.textContent = 'Google log in did not work. Try again.'; }
+  if (q.has('cart')) openCart(); if (q.has('pay') && cart.length) { openCart(); if (me.user) $('#co').click(); }
+});
 })();
