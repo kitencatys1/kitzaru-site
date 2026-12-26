@@ -51,7 +51,7 @@ $('#cv').onclick = () => { ct.close(); $('#games').scrollIntoView(); };
 /* the server: accounts, orders and requests */
 const ask = async (what, data) => { let r, j; try { r = await fetch('/api/' + what, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : undefined); j = await r.json(); } catch { throw new Error('No connection. Try again in a moment.'); } if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Try again.'), { status: r.status }); return j; };
 const busy = async (b, f) => { if (b.disabled) return; b.disabled = true; try { await f(); } finally { b.disabled = false; } };
-let me = { user: null }, after = '';
+let me = { user: null }, after = '', nextTo = '';
 $('#co').onclick = e => busy(e.currentTarget, async () => {
   const say = t => { $('#cm').textContent = t; };
   if (!me.user && !me.off) { ct.close(); after = 'pay'; openAc('sign'); return; }
@@ -77,7 +77,7 @@ function tab(t) {
   $('#ab').textContent = lg ? 'Log in' : 'Create account'; $('#ac-t').innerHTML = lg ? 'Welcome back' : 'Join Kitzaru';
   $('#a-name').required = !lg; pass.autocomplete = lg ? 'current-password' : 'new-password'; am.textContent = '';
 }
-function openAc(t) { menu.classList.remove('on'); mb.setAttribute('aria-expanded', false); if (me.user) { location.href = '/account'; return; } tab(t); if (!ac.open) ac.showModal(); }
+function openAc(t) { menu.classList.remove('on'); mb.setAttribute('aria-expanded', false); if (me.user) { location.href = nextTo || '/account'; return; } tab(t); if (!ac.open) ac.showModal(); }
 $$('[data-ac]').forEach(b => b.addEventListener('click', () => openAc(b.dataset.ac)));
 $$('#tb button').forEach(b => b.onclick = () => tab(b.dataset.t));
 $('#ax').onclick = () => ac.close(); $('#ey').onclick = () => eye(pass.type === 'password');
@@ -88,11 +88,11 @@ $('#af').onsubmit = e => { e.preventDefault(); busy($('#ab'), async () => {
   const email = $('#a-mail').value; let r;
   try { r = await (step ? ask('verify', { email, code: $('#a-code').value, password: pass.value }) : ask(lg ? 'login' : 'signup', { name: $('#a-name').value, email, password: pass.value })); } catch (x) { am.textContent = x.message; return; }
   if (r.code) { $('#a-new').hidden = false; stage('code', `We sent a code to ${email}. Look in spam too.`); return; }
-  pass.value = ''; if (after !== 'pay') { location.href = '/account'; return; }
+  pass.value = ''; if (after !== 'pay') { location.href = nextTo || '/account'; return; }
   after = ''; await load(); ac.close(); openCart(); if (cart.length) $('#co').click();
 }); };
 $('#a-new').onclick = e => { if (step) { tab(pn.classList.contains('lgn') ? 'log' : 'sign'); return; } const m = $('#a-mail'); if (!m.reportValidity()) return; busy(e.currentTarget, async () => { am.textContent = 'One moment'; try { await ask('forgot', { email: m.value }); stage('new', `If ${m.value} has an account, a code is on its way.`); } catch (x) { am.textContent = x.message; } }); };
-$('#goo').onclick = () => { if (!me.google) { am.textContent = 'Google log in is not open yet.'; return; } location.href = '/api/google?next=' + encodeURIComponent(after === 'pay' ? '/?pay=1' : '/account'); };
+$('#goo').onclick = () => { if (!me.google) { am.textContent = 'Google log in is not open yet.'; return; } location.href = '/api/google?next=' + encodeURIComponent(after === 'pay' ? '/?pay=1' : nextTo || '/account'); };
 ac.addEventListener('close', () => { after = ''; });
 
 /* request form */
@@ -109,6 +109,7 @@ async function load() {
 }
 load().then(() => {
   const q = new URLSearchParams(location.search), a = q.get('account'); if (![...q.keys()].length) return; history.replaceState(null, '', location.pathname + location.hash);
+  if (/^\/link\?c=[A-Z0-9-]{9}$/.test(q.get('next') || '')) nextTo = q.get('next');
   if (a) { openAc(a === 'log' ? 'log' : 'sign'); if (q.get('error') === 'google') am.textContent = 'Google log in did not work. Try again.'; }
   if (q.has('cart')) openCart(); if (q.has('pay') && cart.length) { openCart(); if (me.user) $('#co').click(); }
 });
