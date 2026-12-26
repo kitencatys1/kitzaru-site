@@ -144,3 +144,5 @@ dialog[open]::backdrop{animation:fd .3s}@keyframes fd{from{opacity:0}}
 .lk button[hidden]{display:none}
 @media (max-width:700px){.st-code h2,.st-new h2{font-size:36px!important;padding-right:44px}}
 .dl2{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.delf{max-width:520px;margin-top:22px;display:grid;gap:14px}.delf[hidden]{display:none}
+#goo{display:flex;align-items:center;justify-content:center;gap:10px}
+#goo img{width:22px;height:22px;display:block}

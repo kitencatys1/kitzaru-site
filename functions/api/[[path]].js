@@ -72,7 +72,7 @@ const tidy = (s, n) => String(s || "").replace(/[\u0000-\u0008\u000b-\u001f\u007
 
 /* an address is checked with a 6 digit code. Nothing changes on an account before the code is right. */
 const mailOn = c => !!c.env.RESEND_API_KEY;
-const post = (c, m) => fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + c.env.RESEND_API_KEY.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ from: "Kitzaru Studios <hello@kitzaru.com>", ...m }) });
+const post = (c, m) => fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + c.env.RESEND_API_KEY.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ from: "Kitzaru Studios <support@kitzaru.com>", ...m }) });
 async function sendCode(c, email, kind, extra = {}) {
     await limit(c, "code", 10, 3600);
     const old = await c.db.prepare("SELECT sent, day, n FROM codes WHERE email = ?").bind(email).first(), t = now(), today = Math.floor(t / DAY);
