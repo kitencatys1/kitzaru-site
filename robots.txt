@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kitzaru.com/sitemap.xml
