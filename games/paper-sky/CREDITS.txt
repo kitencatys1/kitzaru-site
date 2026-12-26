@@ -1,0 +1,23 @@
+PAPER SKY (demo) by Kitzaru Studios
+
+MUSIC (from the free game SuperTuxKart, supertuxkart.net, CC BY-SA 3.0, creativecommons.org/licenses/by-sa/3.0, changed for the game: loudness evened out, saved as MP3)
+Golden Fields by Krobonil and 0zone0ne
+Overworld by 0zone0ne
+Jumping to the Stars by GeekPenguinBR, remake by Heuchi1
+Secret Garden by DJ Helium
+Valley by DJ Helium
+Hacienda by Claude Werner (bollen)
+Sky Vibe - High Frequency by Speedsound, modified by Constantin Pelikan
+
+Cheese Chase, The Seed Cup and Tiny Paws, Big Race by Kitencatys. Piano: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0. Other instruments: VSCO 2 Community Edition, CC0
+
+SOUNDS (CC0)
+SFX Kit by Wyzowl (github.com/wyzowl/sfx-kit): page turn, paper touch, thud
+UI Audio by Kenney (kenney.nl): click after a tilt
+Paper crumple and wind: recordings from OpenGameArt authors, collected in game-sound-effects (github.com/ChrisWu132/game-sfx)
+
+PICTURES
+Cloud puff from pmndrs drei-assets (github.com/pmndrs/drei-assets)
+
+FONT AND CODE
+Grandstander by Tyler Finck, SIL Open Font License 1.1 / three.js, MIT
