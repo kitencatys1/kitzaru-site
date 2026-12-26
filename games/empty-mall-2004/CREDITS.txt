@@ -1,0 +1,209 @@
+EMPTY MALL by Kitzaru Studios
+
+THE MALL
+The building, the shop fittings, most of the goods, the signs, the clothes and the flashlight: modelled for this game in Blender by Kitzaru Studios. The light is calculated in Blender Cycles
+Bodies of the mannequins, and the guard: MakeHuman base mesh and shape targets, CC0, github.com/makehumancommunity/mpfb2. Cut, posed and dressed for the game
+
+MODELS
+Made by other people, made lighter for the browser and their colours put on shared sheets (that is the change):
+1950s Wall Clock by AleixoAlonso, CC BY 4.0, https://sketchfab.com/3d-models/1950s-wall-clock-9bd21849d1d04837b4a317d1d5ac6a9e
+1970_beige_rotary_phone_obj by Mmmighty_Atom, CC BY 4.0, https://sketchfab.com/3d-models/1970-beige-rotary-phone-obj-fd9e93157fd4435886f422465af69e35
+ATM Machine by local.yany, CC BY 4.0, https://sketchfab.com/3d-models/atm-machine-a46268e7c6ad4950bf5b346ce3981568
+ATM Machine by oscarherry3d, CC BY 4.0, https://sketchfab.com/3d-models/atm-machine-22ca75eb5e0d4ee0a02c5b5100a55006
+Air Hockey Table by Cosimo, CC BY 4.0, https://sketchfab.com/3d-models/air-hockey-table-307d78ccabd5498bbf19a15ca08ac479
+Antique Camera by Maximillan Kamps, CC0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Antique Dresser by Darren McNerney 3D, CC BY 4.0, https://sketchfab.com/3d-models/antique-dresser-0a46621504c24197b5653608f474f73b
+Antique Wall Clock by 3DGunsmith, CC BY 4.0, https://sketchfab.com/3d-models/antique-wall-clock-174a3fc826414bfc9693d9b00f43fe57
+Arcade machine by ion_omat, CC BY 4.0, https://sketchfab.com/3d-models/arcade-machine-aeaadc92e09842078d464d619ff5864a
+Barramundi Fish by Microsoft, CC0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Basketball Hoop Panel by Nimrod Assaf, CC BY 4.0, https://sketchfab.com/3d-models/basketball-hoop-panel-a30a5de53a6748c39cbd2923946b5993
+Beat up old Teddy Bear by CristianMellin, CC BY 4.0, https://sketchfab.com/3d-models/beat-up-old-teddy-bear-d40315d75cdc485ca0c2325b46a96104
+Books_old_Pro_FBX by Mavas3D, CC BY 4.0, https://sketchfab.com/3d-models/books-old-pro-fbx-ed0acdb8f70b47c1aa64cee303c757a4
+Bookshelf by FractalSpace, CC BY 4.0, https://sketchfab.com/3d-models/bookshelf-e271b784fb9449b78771e21518368ba0
+Bookshelf, Dark Wood w/ books by Tigrotto, CC BY 4.0, https://sketchfab.com/3d-models/bookshelf-dark-wood-w-books-38e1654d4ec5464da1734dd315c61867
+BoomBox by Microsoft, CC0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Boombox Dirty Low-Poly by jetx3d, CC BY 4.0, https://sketchfab.com/3d-models/boombox-dirty-low-poly-aa9decbd561549dcac5b0addf3ae378b
+Broadtail Moor goldfish by somitsu, CC BY 4.0, https://sketchfab.com/3d-models/broadtail-moor-goldfish-e8f3238186914ce5bee41f5518a4b6ff
+CC0 - Shirt On Hanger by plaggy, CC BY 4.0, https://sketchfab.com/3d-models/cc0-shirt-on-hanger-846d8f285fcb426498033ae67aee2d10
+CRT TV by Lasse Harm, CC BY 4.0, https://sketchfab.com/3d-models/crt-tv-4d5d6613c5cb4dffb4c9ff1c49fd4918
+Cage by Tiago Lopes, CC BY 4.0, https://sketchfab.com/3d-models/cage-d5330c4de06641f0b2ed50f25a805af6
+Canarian Cafe - cake display by Lanzaman, CC BY 4.0, https://sketchfab.com/3d-models/canarian-cafe-cake-display-867570f94d654385bb9750248849892b
+Cardboard Box by Andrew.Mischenko, CC BY 4.0, https://sketchfab.com/3d-models/cardboard-box-f43199f19c3142c68cc672db55d9a40d
+Cardboard construction debris by Оrрндп ЯТG, CC BY 4.0, https://sketchfab.com/3d-models/cardboard-construction-debris-1a7f44f9202e42c9bb11d5a53eee441e
+Carousel Horse by Ramón Ruiz, CC BY 4.0, https://sketchfab.com/3d-models/carousel-horse-7872323d00cf4654845c8f39d907e57d
+Carousel by Periklis, CC BY 4.0, https://sketchfab.com/3d-models/carousel-9c3d212732504dacba458ae5b734ad97
+Cassette tapes by FEDDYFAZBARE, CC BY 4.0, https://sketchfab.com/3d-models/cassette-tapes-820777808625494581401700ccc3e7f7
+Chair Damask Purplegold by Eric Chadwick, CC BY 4.0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Children's Toy Rocket (Metallic) by Zillious, CC BY 4.0, https://sketchfab.com/3d-models/childrens-toy-rocket-metallic-d9f9fe8e702e442f893a6754d812e0e2
+Christmas tree by CHL, CC BY 4.0, https://sketchfab.com/3d-models/christmas-tree-2683bbd6f802480cb36c901d357ff119
+Claw Machine by NicoleT.13Art, CC BY 4.0, https://sketchfab.com/3d-models/claw-machine-eeb8a009836e4f29b13de05820241989
+Claw Machine by Shorty_Digitan, CC BY 4.0, https://sketchfab.com/3d-models/claw-machine-be864ad5a9e04b1f8bc31cad1f973193
+Clothing Rack by darky.vip21, CC BY 4.0, https://sketchfab.com/3d-models/clothing-rack-e92bf160790444a6a18aa98fe35295b9
+Coffee Cart by Outlier Spa, CC BY 4.0, https://sketchfab.com/3d-models/coffee-cart-1a97f872c1ac4a83a0132cd749d0b2a8
+Colocasia Potted by charles.cla, CC BY 4.0, https://sketchfab.com/3d-models/colocasia-potted-131ecb61f9034f9e8913ab2857b66c78
+Commercial Refrigerator by Eric Chadwick, after Commercial Fridge by Sean Thomas, CC BY 4.0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Concrete Trash Can - Low poly by Matej Kubicina, CC BY 4.0, https://sketchfab.com/3d-models/concrete-trash-can-low-poly-e8dd1c8bb25745c29500910c5d6ba1de
+Crow by Alexei Ostapenko, CC BY 4.0, https://sketchfab.com/3d-models/crow-d5a9b0df4da3493688b63ce42c8a83e2
+DAE - Bilora Bella 46 Camera - Game Ready Asset by Martijn Vaes, CC BY 4.0, https://sketchfab.com/3d-models/dae-bilora-bella-46-camera-game-ready-asset-eeb9d9f0627f4783b5d16a8732f0d1a4
+Decal - Graffiti Textures by karlwirbelwind, CC BY 4.0, https://sketchfab.com/3d-models/decal-graffiti-textures-4b3bc244cccf4acb8d402372d8ce1db0
+Decal - Graffiti Textures by karlwirbelwind, CC BY 4.0, https://sketchfab.com/3d-models/decal-graffiti-textures-69a07e3d256e4b0490ac49e99ac57896
+Decal - Graffiti Textures by karlwirbelwind, CC BY 4.0, https://sketchfab.com/3d-models/decal-graffiti-textures-a24f71a8ab224e98b92cc8a192ff77d3
+Diffuse Transmission Plant by Rico Cilliers and Eric Chadwick, CC0 and CC BY 4.0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Diner Stool (Textured) by Aiden Pain, CC BY 4.0, https://sketchfab.com/3d-models/diner-stool-textured-bfccfc8c6ec549eb9e6864d2a849111b
+Display Case by StephanTTM, CC BY 4.0, https://sketchfab.com/3d-models/display-case-b68cc93dc44440f5862258d04d212934
+Display Case for Groceries by Kirill Chechin, CC BY 4.0, https://sketchfab.com/3d-models/display-case-for-groceries-2b777f898a3d4ee9bf124390f0440b31
+Dog Bed by LibbyT, CC BY 4.0, https://sketchfab.com/3d-models/dog-bed-29974c75f31c494eafe3304ea5e94546
+Electric Guitar Stratocaster Red by YieldingMist206, CC BY 4.0, https://sketchfab.com/3d-models/electric-guitar-stratocaster-red-df357b3a2bf54798b288c90387cb6eb5
+Fiberglass Step Ladder 6' (New) by Oliver Triplett, CC BY 4.0, https://sketchfab.com/3d-models/fiberglass-step-ladder-6-new-4f0a875a047d451cb65316f590bbcdc2
+Ficus by Armawiz, CC BY 4.0, https://sketchfab.com/3d-models/ficus-24a28ab7c7794778ba23ee8275c1febb
+Fish Tank Aquarium Lowpoly by 00amza, CC BY 4.0, https://sketchfab.com/3d-models/fish-tank-aquarium-lowpoly-9cb0c83ac74941a5bfa34a6acb440d5d
+Flying-V electric guitar by Aid, CC BY 4.0, https://sketchfab.com/3d-models/flying-v-electric-guitar-9cded355206f43259203e08e51ee400d
+Folded Newspaper by abdillaamy, CC BY 4.0, https://sketchfab.com/3d-models/folded-newspaper-4fc14ea5129b4ea3b34a22844a6f1b3f
+Forest In a Jar - Terrarium by hectopod, CC BY 4.0, https://sketchfab.com/3d-models/forest-in-a-jar-terrarium-4dca1b2513394d0fa0ed12041ff30ddc
+Gelato cabinet - Free 3D Model by Horrd, CC BY 4.0, https://sketchfab.com/3d-models/gelato-cabinet-free-3d-model-c86371b2fd86431d9280b9aac3ec4bcb
+Glam Velvet Sofa by Eric Chadwick, CC BY 4.0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Glass display case - Free 3D Model by Horrd, CC BY 4.0, https://sketchfab.com/3d-models/glass-display-case-free-3d-model-5b14593f44c444d48a9df1efc885704b
+Goldfish by Jean-Christophe Sekinger, CC BY 4.0, https://sketchfab.com/3d-models/goldfish-071e439aee854058946e537949bf665e
+Grandfather Clock by CalebCaliber, CC BY 4.0, https://sketchfab.com/3d-models/grandfather-clock-0f5f7c841caa4cda8171c55f1843a62d
+Gumball Machine by ezgi bakim, CC BY 4.0, https://sketchfab.com/3d-models/gumball-machine-117619f7033b4d25a3cf9b938c6df289
+Ice Cream Cart by tylerlherring, CC BY 4.0, https://sketchfab.com/3d-models/ice-cream-cart-4db2e349882a49e0b73e259d73257165
+JUKEBOX by arunkumar2057, CC BY 4.0, https://sketchfab.com/3d-models/jukebox-561bc43969e34bbe8d289087a2d38974
+Jukebox by ARIA, CC BY 4.0, https://sketchfab.com/3d-models/jukebox-127cd1a00ca143af9db9cf4e58ddd956
+LOW POLY Rotary Dial Telephone from 3D Scan by Dan-Levi Tømta, CC BY 4.0, https://sketchfab.com/3d-models/low-poly-rotary-dial-telephone-from-3d-scan-26a2d338ec4b466db57f9068e4ed3653
+Low Poly Kids Playground by 99.Miles, CC BY 4.0, https://sketchfab.com/3d-models/low-poly-kids-playground-61c6f6f70db14bbb89ecdfa04b99bbc6
+Medieval Fountain Empty (Free) by wolfgar74, CC BY 4.0, https://sketchfab.com/3d-models/medieval-fountain-empty-free-952a9c257db641229902c36abb97e8bc
+Metal bench by DeadMoon, CC BY 4.0, https://sketchfab.com/3d-models/metal-bench-87127a145c72443fa1761857170c2374
+Modern Bench by Geisson.Lairce, CC BY 4.0, https://sketchfab.com/3d-models/modern-bench-c57d2701903a4e20955e0b4c967e6215
+Modern Camping Tent by Guy in a Poncho, CC BY 4.0, https://sketchfab.com/3d-models/modern-camping-tent-3f624d58d582430595179bdf9a156be3
+New York Hot Dog Cart by Outlier Spa, CC BY 4.0, https://sketchfab.com/3d-models/new-york-hot-dog-cart-d363905ab6db442789acf06e031e2b21
+Office chair (used) by SlagPerch 3D, CC BY 4.0, https://sketchfab.com/3d-models/office-chair-used-e004c2eb29444df689bef4018f9409d5
+Old Armchair by MaX3Dd, CC BY 4.0, https://sketchfab.com/3d-models/old-armchair-c20f084f29bd440197a18b4c750f69eb
+Old Computer Chair by Guantanamera, CC BY 4.0, https://sketchfab.com/3d-models/old-computer-chair-a311529b1ec349c48f789bf4e1f99e89
+Old Dirty Bed by Pinos, CC BY 4.0, https://sketchfab.com/3d-models/old-dirty-bed-336a28ed33f14b9684bc38ce8796e681
+Old Dresser by 3DMeshStudio, CC BY 4.0, https://sketchfab.com/3d-models/old-dresser-e98b951195cc4b2bbfac978fbf831b17
+Old Grandfather Clock by Andrew Jepson, CC BY 4.0, https://sketchfab.com/3d-models/old-grandfather-clock-bd1d4fddd30d42c7a80807c3bc51fdcb
+Old Grandfather clock by bmwylam, CC BY 4.0, https://sketchfab.com/3d-models/old-grandfather-clock-9766633b4a7843279674f634b493f148
+Old Metal Table (Low Poly) by Berk Gedik, CC BY 4.0, https://sketchfab.com/3d-models/old-metal-table-low-poly-92a14c8d231b4812bc7b97d03da6ddd9
+Old Paper & Cardboard Boxes by TooManyDemons, CC BY 4.0, https://sketchfab.com/3d-models/old-paper-cardboard-boxes-72a4804f8a4d4de18e59abb60b81c54f
+Old Pc by newarcov, CC BY 4.0, https://sketchfab.com/3d-models/old-pc-4d237a57b18a42d9a56c0d9a7ed0371a
+Old Piano by paraverun, CC BY 4.0, https://sketchfab.com/3d-models/old-piano-8b6b1487054a4a1b9a640387f5b819c2
+Old Radio by gorzi, CC BY 4.0, https://sketchfab.com/3d-models/old-radio-60279aff8aae432a9933b9fb6374c2f1
+Old Sofa by Camay, CC BY 4.0, https://sketchfab.com/3d-models/old-sofa-b2fefa6f7af04c18966655d68a458974
+Old Sofa by valentin321, CC BY 4.0, https://sketchfab.com/3d-models/old-sofa-4d556f1b788546cc8be1376c1a40ed24
+Old Teddy Bear by ay614, CC BY 4.0, https://sketchfab.com/3d-models/old-teddy-bear-b1d01365d6414b599f7f2297c9494857
+Old Wooden Chair by MaX3Dd, CC BY 4.0, https://sketchfab.com/3d-models/old-wooden-chair-24817a58147c4399a480d1f77c46f90f
+Old books by Arkikon, CC BY 4.0, https://sketchfab.com/3d-models/old-books-a4a73aa94acc4731bcfb2a8aa9bc2037
+Old dresser by Vladyslav Holhanov, CC BY 4.0, https://sketchfab.com/3d-models/old-dresser-d235f91eee0a484d95283afccc83931d
+Old gumball machine by Asiya_nzi, CC BY 4.0, https://sketchfab.com/3d-models/old-gumball-machine-3d77e6b6f2c340d6b9b19c71104bf365
+Old red bicycle by patrakeevasveta, CC BY 4.0, https://sketchfab.com/3d-models/old-red-bicycle-577376dfd2f142359dbac143a49a2489
+Old wall clock by AndreiVNK, CC BY 4.0, https://sketchfab.com/3d-models/old-wall-clock-8e920e8b129842718099a3f772cec024
+Palm Plant by SomeKevin, CC BY 4.0, https://sketchfab.com/3d-models/palm-plant-fc5680053bb54ff6bacae64be12200ad
+Park Bench by RBG_illustrations, CC BY 4.0, https://sketchfab.com/3d-models/park-bench-2ee2bc87756d4bf0932d83ab860ddb8f
+Patio Set by zhixson, CC BY 4.0, https://sketchfab.com/3d-models/patio-set-37c3f6ee451f495ba183427a38a804b4
+Payphone V3 by SamuelRochaJr, CC BY 4.0, https://sketchfab.com/3d-models/payphone-v3-fdb19567d39a41698584a90cdb3990b4
+Payphone by nika.tendetnik, CC BY 4.0, https://sketchfab.com/3d-models/payphone-f5ba356c10624413ac881513175adbfd
+Phone booth by YJ_, CC BY 4.0, https://sketchfab.com/3d-models/phone-booth-f52615a329da4908a42f5fae1d0f37d1
+Photo Booth (SB Prop) (RIGGED) by ☕Mr. DaBois Official☕ YT, CC BY 4.0, https://sketchfab.com/3d-models/photo-booth-sb-prop-rigged-ee206b279b4a4156ac5eaf9e3dd71dcf
+Pinball 1950s by Brian Trepanier, CC BY 4.0, https://sketchfab.com/3d-models/pinball-1950s-3f03991163c24e19b92db893485dd4b7
+Pinball Machine by Ranguel, CC BY 4.0, https://sketchfab.com/3d-models/pinball-machine-cc2a49ca2ad14910abce89b5a78bb09f
+Plant Pot by Pixel Life, CC BY 4.0, https://sketchfab.com/3d-models/plant-pot-ae825dd0d3c5437a953b4236d6cef08b
+Plant by DJMaesen, CC BY 4.0, https://sketchfab.com/3d-models/plant-a2643028d9a44b2ab65f918e4dca4241
+Popcorn Machine by Jared64, CC BY 4.0, https://sketchfab.com/3d-models/popcorn-machine-c1990ffd11fe407ebd7da837272deb4f
+Popcorn Machine by robfitzy, CC BY 4.0, https://sketchfab.com/3d-models/popcorn-machine-251d026eb9844491af7bd5127d978506
+Potted Plant by Gonçalo Miranda, CC BY 4.0, https://sketchfab.com/3d-models/potted-plant-1a68fc8877b847c6834ea29a7e65de7a
+Radio by ion_omat, CC BY 4.0, https://sketchfab.com/3d-models/radio-bb832f8973ad40af8321fb90854be3b6
+Retro CRT TV by meipal, CC BY 4.0, https://sketchfab.com/3d-models/retro-crt-tv-6bc462b233ce4c78904dfcadf5123e29
+Retro CRT Television by crow, CC BY 4.0, https://sketchfab.com/3d-models/retro-crt-television-29314bf8b66f49f98ad50dffe4950abf
+Retro TV Stand by hellfa, CC BY 4.0, https://sketchfab.com/3d-models/retro-tv-stand-cdfffbaf58ea4779893266811cf1a124
+Rocket ship kiddie ride by BobbyNofoot, CC BY 4.0, https://sketchfab.com/3d-models/rocket-ship-kiddie-ride-1e2cc6a66e354a868b10c52d11fc15fd
+Rocking chair by Lassi Kaukonen, CC BY 4.0, https://sketchfab.com/3d-models/rocking-chair-ad9874cd2d734e64ba2b13cef46279b6
+Rocking horse by Dmytro Nikonov, CC BY 4.0, https://sketchfab.com/3d-models/rocking-horse-a528a0b436ea4856a59395d72424bfed
+Rusted Steel Locker by Hammad Qureshi, CC BY 4.0, https://sketchfab.com/3d-models/rusted-steel-locker-f47f174ab04647d49d6416ce29d94fe1
+Rusty Filing Cabinet by Amiel Goco, CC BY 4.0, https://sketchfab.com/3d-models/rusty-filing-cabinet-619484b78fbe449ea5c0cdb68e8f2bd6
+Rusty Japanese Arcade by Toni García Vilche, CC BY 4.0, https://sketchfab.com/3d-models/rusty-japanese-arcade-2938ae13a77c46e8afabb41eba18e699
+Santa's Chair by Duznot, CC BY 4.0, https://sketchfab.com/3d-models/santas-chair-40b968d67056404d8e246662b04d1f0c
+School Cafeteria Table by Avot, CC BY 4.0, https://sketchfab.com/3d-models/school-cafeteria-table-e0a0be3011da4e19963467d20daeaf61
+Security camera by Danylo Tyupa, CC BY 4.0, https://sketchfab.com/3d-models/security-camera-e0657ce75f374f1e911e00f710046572
+Set of Cardboard Boxes by NotAnotherApocalypticCo., CC BY 4.0, https://sketchfab.com/3d-models/set-of-cardboard-boxes-8986ba512f704ac5b253286a0d1ad8bb
+Sheen Chair by Eric Chadwick, CC0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Sheen Wood Leather Sofa by Fran Calvente and Eric Chadwick, CC0 and CC BY 4.0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Shoe Rack with Shoes | Crafted by jerovdl by Jerovdl, CC BY 4.0, https://sketchfab.com/3d-models/shoe-rack-with-shoes-crafted-by-jerovdl-ad7870072cae41a6a6359433caa88369
+Shoe UVW by TahirNilin, CC BY 4.0, https://sketchfab.com/3d-models/shoe-uvw-1ae85c09d69f46eebc010b1899fb39b6
+Shoes Rack by Francesco Coldesina, CC BY 4.0, https://sketchfab.com/3d-models/shoes-rack-af88dbd327fa47ecbaa229231be7aada
+Simple cinema camera on a tripod by jmadden64, CC BY 4.0, https://sketchfab.com/3d-models/simple-cinema-camera-on-a-tripod-05277d8574704c10a83b7e5f5eacac97
+Skateboard [ Globe: DOWN IN FLAMES ] by Jackmcm, CC BY 4.0, https://sketchfab.com/3d-models/skateboard-globe-down-in-flames-8dd79c785a4142e4a6e077567569e9c8
+Space Age Radio by Tom Seddon, CC BY 4.0, https://sketchfab.com/3d-models/space-age-radio-a3c888aed8424954b8e93980cd107fc6
+Stack Of Old Books by Arjun Perayil, CC BY 4.0, https://sketchfab.com/3d-models/stack-of-old-books-c6ca6667fd7d4381bd184874dcf44075
+Stack of Folded Clothes | Crafted by jerovdl by Jerovdl, CC BY 4.0, https://sketchfab.com/3d-models/stack-of-folded-clothes-crafted-by-jerovdl-ac31c5ae6eb0449091c371556bb63e00
+Standing Mirror by ddemon26, CC BY 4.0, https://sketchfab.com/3d-models/standing-mirror-e3110e39809f43d3aab0670241716da1
+Street Bench by donnichols, CC BY 4.0, https://sketchfab.com/3d-models/street-bench-1ddafec2fda5430697aaf403b3deba96
+Stylized fastfood set by pollypipe, CC BY 4.0, https://sketchfab.com/3d-models/stylized-fastfood-set-a7f9bf6d97ce4ff88168fbc54d7e7004
+TV CCTV Monitor by Simon_M2099, CC BY 4.0, https://sketchfab.com/3d-models/tv-cctv-monitor-2273be0837bc453b982dfb19d82c9cc0
+Three Tier Rectangle Table by HQ3DMOD, CC BY 4.0, https://sketchfab.com/3d-models/three-tier-rectangle-table-f727a9bf8a8d4b809f2ff80df26b9b8c
+Three Tier Square Table by HQ3DMOD, CC BY 4.0, https://sketchfab.com/3d-models/three-tier-square-table-51c6d48c491b43c1bf2a84a8d0f1e3cc
+Timmy Doll - Reality Capture | #RCToyChallenge by Sircher, CC BY 4.0, https://sketchfab.com/3d-models/timmy-doll-reality-capture-rctoychallenge-e74e61f660e84382956634b0e2a6d61c
+Toy Car by Guido Odendahl and Eric Chadwick, CC0, Khronos glTF Sample Assets (github.com/KhronosGroup/glTF-Sample-Assets)
+Traffic Cone by Manu.m.g.r, CC BY 4.0, https://sketchfab.com/3d-models/traffic-cone-63a5ab5da1fc4204ba8bcc0ce9e6cd89
+Trash bags by Bohdan Lvov, CC BY 4.0, https://sketchfab.com/3d-models/trash-bags-cd134204748b4e28a9e3494638cc595f
+Trash_bag by rickmaolly, CC BY 4.0, https://sketchfab.com/3d-models/trash-bag-15d28a70520e44e2a57ab1be57790222
+Tree S1 by Snowism, CC BY 4.0, https://sketchfab.com/3d-models/tree-s1-440803f8ebdb48b3aaca244567093daa
+Tree S2 by Snowism, CC BY 4.0, https://sketchfab.com/3d-models/tree-s2-8f4ee7cc1b5d449caef67c7a095d8556
+VCR Player by twunnyphaiv, CC BY 4.0, https://sketchfab.com/3d-models/vcr-player-98951dfd481b432b883b128222ea24ae
+VHS_ Akai_VS-G35 by OWRING, CC BY 4.0, https://sketchfab.com/3d-models/vhs--akai-vs-g35-0c298e850e1347ad8303afe4f43ab688
+Vending Machine by Emanuel Silva, CC BY 4.0, https://sketchfab.com/3d-models/vending-machine-4bfb493631f84f8a9adc00bb69831000
+Vending Machine by RackRibs, CC BY 4.0, https://sketchfab.com/3d-models/vending-machine-d62a741a00e04d84bc45b6ccb039cf8a
+Victorian Bed by BATRIC_18, CC BY 4.0, https://sketchfab.com/3d-models/victorian-bed-c56b0776992041648ba5c1615f6e1fed
+Vintage Camera by Pepego, CC BY 4.0, https://sketchfab.com/3d-models/vintage-camera-1dd171f820e84db39a01da492bb1dde8
+Vintage Robot Toy by berilbasak, CC BY 4.0, https://sketchfab.com/3d-models/vintage-robot-toy-0454cbfcca314e6380fc770b69c75227
+Vintage Speaker by Wilhelm Lawrencia, CC BY 4.0, https://sketchfab.com/3d-models/vintage-speaker-3759cb583539459b88d9f5e50f88df48
+Vintage Stereo Hi-Fi Stack w/ Speakers by Glowbox 3D, CC BY 4.0, https://sketchfab.com/3d-models/vintage-stereo-hi-fi-stack-w-speakers-31f5862ac47b436f8db70f8aa47d2b07
+Vintage Toy Airplane 2 by berilbasak, CC BY 4.0, https://sketchfab.com/3d-models/vintage-toy-airplane-2-b40dc984692746b3a5132adffc3a14ad
+Vintage Toy Robot by hsaloq, CC BY 4.0, https://sketchfab.com/3d-models/vintage-toy-robot-93fa5726f25d412088569a82da59420d
+Vintage Wooden Toy Train by candelasoriano, CC BY 4.0, https://sketchfab.com/3d-models/vintage-wooden-toy-train-0aa200686e7144119da6017ebf21f9ba
+Vintage wall Clock by Sousinho, CC BY 4.0, https://sketchfab.com/3d-models/vintage-wall-clock-634a04c45ef04bc68c5240ae265f8537
+Vinyl player Pioneer by ugarychev, CC BY 4.0, https://sketchfab.com/3d-models/vinyl-player-pioneer-47464eb76e604e688eae007fe8a7fa62
+Wardrobe Rack by Khoa Nguyen, CC BY 4.0, https://sketchfab.com/3d-models/wardrobe-rack-6cf5500314b34485b88e72d9a53b4855
+Wet Floor Sign by jimbogies, CC BY 4.0, https://sketchfab.com/3d-models/wet-floor-sign-441ddfb171e347129d88ffdb34c78020
+Wheelchair by Maxence Rouillet, CC BY 4.0, https://sketchfab.com/3d-models/wheelchair-54911b7d81a44991804c87c6fc58c4df
+Wooden Bookcases with Books by Matthew Collings, CC BY 4.0, https://sketchfab.com/3d-models/wooden-bookcases-with-books-d0618ac16b2a4a87b9b6c7d5e6765626
+Wooden Coffee Table || VR Ready  - Free Sample by SilverSky 3D, CC BY 4.0, https://sketchfab.com/3d-models/wooden-coffee-table-vr-ready-free-sample-709e4a06cfde40589cc380ae5bf2f1a7
+Wooden Floor Lamp by Atalaya22, CC BY 4.0, https://sketchfab.com/3d-models/wooden-floor-lamp-4766a03aa796440598426f8d5e975fec
+Wooden Table by Serhii3D, CC BY 4.0, https://sketchfab.com/3d-models/wooden-table-26c87eeab14841febcc17be46b78f617
+Wooden pallet by Batuhan13, CC BY 4.0, https://sketchfab.com/3d-models/wooden-pallet-d3a7c4e50cd6445382ff6503d83b444a
+Worn Traffic Cone by Kuutti Siitonen, CC BY 4.0, https://sketchfab.com/3d-models/worn-traffic-cone-1cbffb4169684e5a84ba186882bd55d7
+Worn Wooden Bench by Intee Assets, CC BY 4.0, https://sketchfab.com/3d-models/worn-wooden-bench-39ee5c499030472ca7460f3b03077135
+[CC0] Newspaper Stack - Ready to Unity HDRP by karlwirbelwind, CC BY 4.0, https://sketchfab.com/3d-models/cc0-newspaper-stack-ready-to-unity-hdrp-c4311a0b918643af97904e10c7a34efc
+[CCO] Decal - Graffiti Textures by karlwirbelwind, CC BY 4.0, https://sketchfab.com/3d-models/cco-decal-graffiti-textures-05f90885583b465b80fa63881073fc0c
+[CCO] Decal - Graffiti Textures by karlwirbelwind, CC BY 4.0, https://sketchfab.com/3d-models/cco-decal-graffiti-textures-19b3096fbd9a424484f78b58368a9b8a
+[CCO] Decal - Graffiti Textures by karlwirbelwind, CC BY 4.0, https://sketchfab.com/3d-models/cco-decal-graffiti-textures-d04a65769d4941b0aeeb52a47b13f5f2
+[CCO] Decal - Graffiti Textures by karlwirbelwind, CC BY 4.0, https://sketchfab.com/3d-models/cco-decal-graffiti-textures-dcecb765425c4f1e9104b420ad2349de
+[FREE] Dyspis Lutescens - Potted Palm by AllQuad, CC BY 4.0, https://sketchfab.com/3d-models/free-dyspis-lutescens-potted-palm-92f75abd656049608248cf76a8c88136
+arcade machine by Logotyp, CC BY 4.0, https://sketchfab.com/3d-models/arcade-machine-a914bf3651e3496ea708dc0782eca212
+basketball ball by tkkjee ​🥀, CC BY 4.0, https://sketchfab.com/3d-models/basketball-ball-4c27fd0640874d13aeb9023d5c075531
+monstera_deliciosa_potted_mid-century_plant by Giora (uploaded again by ap-school), CC BY 4.0, https://sketchfab.com/3d-models/monstera-deliciosa-potted-mid-century-plant-8bc48322465a42baa5f69f617a929260
+potted plant by mikeW, CC BY 4.0, https://sketchfab.com/3d-models/potted-plant-3681d714c3774fa0b0c4ed354b0ec642
+toys by birly, CC BY 4.0, https://sketchfab.com/3d-models/toys-f255057d5e6d410c8cea68c7e1eb66e6
+treadmill ProForm by e-restrepo1114, CC BY 4.0, https://sketchfab.com/3d-models/treadmill-proform-03e4ff99ecc24e5f8ea49d4e8df876e8
+ugly kiddie ride style bunny texture practice by 27mth, CC BY 4.0, https://sketchfab.com/3d-models/ugly-kiddie-ride-style-bunny-texture-practice-4de809d8b1084b00af2a741649e53ef1
+vintage old TV by FArHAn's 3D worKs, CC BY 4.0, https://sketchfab.com/3d-models/vintage-old-tv-21cfca2b5a0849e4b33dd3ef1f8d998b
+
+SURFACES
+Tile, terrazzo, oak, walnut, brick, concrete, plaster, carpet, linen, velvet, leather and tweed photographs: Poly Haven (polyhaven.com), CC0. Materials by Dimitrios Savva, Amal Kumar, Charlotte Baglioni, Rob Tuytel, colormass and Rico Cilliers. Prepared for games by fitout-assets, CC0. Repainted for the game
+Posters, covers, signs and stains: made for this game
+
+SOUNDS (recordings, played at the pitch they were recorded)
+From freesound.org, in the versions of ESC-50 by Karol J. Piczak (github.com/karolpiczak/ESC-50), cut:
+CC0: Breathing_scared.wav, Ticking_clock.wav by Adam_N / Breathing.mp3 by movethemoon / breath.wav, creak.door.wav by UncleSigmund / Contained Breath by xavimuse / door hinge squeak creak by kyles / creaking door.wav by Bratok999 / kast_extreem_kraken.mp3 by stijnjobse / old alarm clock ringing by tuberatanka (the telephones) / Ansonia Clock Strikes 11 by kangaroovindaloo / Window breaking.MP3 by m1a2t3z4 / Wet Footsteps in Small Shower Cabin by RutgerMuller / Knock by TeamKill3r / Window_Knocking by tompallant / drops in a underground parking by heifara / Water_dripping_echoing.wav by Adam_N
+CC BY 3.0: Parking Garage - Metal Door - Knock & Bang by HazMattt, freesound.org/s/187284 / Knocking_iron_door2.mp3 by Taira Komori, freesound.org/s/211502 / Child Laughing by OBXJohn, freesound.org/s/242932
+From the C-Dogs SDL collection (github.com/cxong/cdogs-sdl): footstep-concrete.wav by swuing, freesound.org/s/38873, and Squeaky footstep.wav by ceberation, freesound.org/s/235524, CC BY 3.0 / Keys 06.wav by LG, freesound.org/s/73093, CC BY 4.0 / women_scream_AAA by thanvannispen, freesound.org/s/9429, CC BY 4.0 / Helmut Scream by creativeheroes, freesound.org/s/84353, CC BY 4.0
+Metal, wood, steps, coins and falls: rubberduck, CC0. Switches, locks and hits: Kenney (kenney.nl), CC0
+Room tone, wind, rumble, fan, radio static: the Moodist collection (github.com/remvze/moodist), Pixabay Content License and CC0
+
+MUSIC
+Written for this game by Kitzaru Studios and played on recorded instruments: FluidR3 GM by Frank Wen, one recording for each note from midi-js-soundfonts by Benjamin Gleitzman, CC BY 3.0
+
+MOVEMENT
+Walking and running: Carnegie Mellon University motion capture database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. BVH version by Bruce Hahne
+
+FONTS AND CODE
+Barlow Condensed, Overpass, Courier Prime, Bungee, Righteous, Lobster, Pacifico, Playfair Display, Fredoka, Monoton, Special Elite, Press Start 2P: SIL Open Font License 1.1 / Permanent Marker: Apache License 2.0 / three.js, MIT
