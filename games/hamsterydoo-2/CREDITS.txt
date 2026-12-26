@@ -1,0 +1,19 @@
+HAMSTERYDOO V2 by Kitzaru Studios
+
+MUSIC
+HamsteryDoo Original Soundtrack, by Kitzaru Studios: Welcome to HamsteryDoo, Morning in the Cage, Sunflower Seeds, Paper Strips, Moon over the Cage, Goodnight Little One, Little Carpenter, Tiny Paws Big Race, Cheese Chase, A Cat in the Dark, The Seed Cup, Last Hamster Standing
+Played on recorded instruments: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 (creativecommons.org/licenses/by/3.0) / nylon guitar from tonejs-instruments by Nicholaus Brosowsky, CC BY 3.0 / VSCO 2 Community Edition by Versilian Studios, CC0
+
+SOUNDS (recordings made by other people, played as they were recorded)
+CC0: Kenney (Impact Sounds, RPG Audio, Casino Audio, Music Jingles), rubberduck (100 CC0 SFX, 40 CC0 water splash slime SFX), bb (slide whistle, pill bottles, paper and pens), Lavender CC0 sound collection (cat meows), Meta open sound (piano notes), jinglescript sfx (applause, card, dice)
+Birds: keweldog, freesound 223127 / Crickets: rayjensen, freesound 202749 / Drinking: Mafon2, freesound 210593 / Grooming: steviebones, freesound 144468
+Sleeping: harleto, freesound 207116 / Water drop: willstepp, freesound 188293 / Pouring water: justingregoire, freesound 205589
+
+MODELS
+Hamster: "Hamtaro" by LuisMoraHe, sketchfab.com/3d-models/hamtaro-7d195612e7814905aa1bfefd13b80be1, CC BY 4.0 (rigged, animated, repainted)
+Fruit: "Low-Poly Stylized Fruits Collection" by Dimitri Matcharashvili (ditomatch), Sketchfab Standard license (recoloured)
+Everything else (cage, house, furniture, plants, food, toys, machines, game pieces, hats, floors, the places outside the glass): made for this game by Kitzaru Studios
+Pictures, icons and wooden buttons: drawn for this game by Kitzaru Studios
+
+FONT AND CODE
+Grandstander by Tyler Finck, SIL Open Font License 1.1 / three.js, MIT
