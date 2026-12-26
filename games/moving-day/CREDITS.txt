@@ -1,0 +1,12 @@
+MOVING DAY by Kitzaru Studios
+
+FURNITURE, FLOORS AND WALLS
+Poly Haven (polyhaven.com), CC0. Models by Fran Calvente, Kirill Sannikov, Ulan Cabanilla, Kuutti Siitonen, James Ray Cock, Rico Cilliers, Vibrant Nordic, Ethan Place, Patrik Pangerl, Flo Tasser and Caspian Fortune. Materials by Dimitrios Savva, Amal Kumar, Charlotte Baglioni, Rob Tuytel, colormass and Rico Cilliers. Prepared for games by fitout-assets, CC0
+
+SOUNDS (recordings, played as they were recorded)
+rubberduck: 100 CC0 SFX 2, 75 CC0 breaking falling hit SFX, 80 CC0 RPG SFX and 100 CC0 SFX, CC0
+
+The house, the garden, the truck and the light: made for this game by Kitzaru Studios
+
+FONT AND CODE
+Figtree by Erik Kennedy, SIL Open Font License 1.1 (OFL-Figtree.txt) / three.js, MIT / Rapier by Dimforge, Apache 2.0 / N8AO by N8, CC0 / meshoptimizer decoder by Arseny Kapoulkine, MIT
