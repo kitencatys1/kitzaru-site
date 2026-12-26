@@ -2,8 +2,8 @@
 export default {
  "paper-sky": {
   "pack": {
-   "n": 1798319217,
-   "size": 15914073,
+   "n": 1798322223,
+   "size": 15914870,
    "url": "https://kitzaru.com/api/pack?game=paper-sky",
    "parts": [
     "PaperSky-game.1"
@@ -11,7 +11,7 @@ export default {
   },
   "win": {
    "name": "PaperSkySetup.exe",
-   "size": 43566846,
+   "size": 43568324,
    "parts": [
     "PaperSky-win-a.1",
     "PaperSky-win-a.2",
@@ -21,7 +21,7 @@ export default {
   },
   "mac": {
    "name": "PaperSky-Mac.zip",
-   "size": 47081384,
+   "size": 47083353,
    "parts": [
     "PaperSky-mac-a.1",
     "PaperSky-game.1",
@@ -32,8 +32,8 @@ export default {
  },
  "liminality-pools": {
   "pack": {
-   "n": 1798319223,
-   "size": 12926297,
+   "n": 1798322227,
+   "size": 12927094,
    "url": "https://kitzaru.com/api/pack?game=liminality-pools",
    "parts": [
     "LiminalityPools-game.1"
@@ -41,7 +41,7 @@ export default {
   },
   "win": {
    "name": "LiminalityPoolsSetup.exe",
-   "size": 16922493,
+   "size": 16923715,
    "parts": [
     "LiminalityPools-win-a.1",
     "LiminalityPools-game.1",
@@ -50,7 +50,7 @@ export default {
   },
   "mac": {
    "name": "LiminalityPools-Mac.zip",
-   "size": 20710509,
+   "size": 20712360,
    "parts": [
     "LiminalityPools-mac-a.1",
     "LiminalityPools-game.1",
@@ -60,8 +60,8 @@ export default {
  },
  "hamsterydoo-2": {
   "pack": {
-   "n": 1798319227,
-   "size": 116415297,
+   "n": 1798322230,
+   "size": 116416891,
    "url": "https://kitzaru.com/api/pack?game=hamsterydoo-2",
    "parts": [
     "HamsteryDoo-game.1",
@@ -73,7 +73,7 @@ export default {
   },
   "win": {
    "name": "HamsteryDooSetup.exe",
-   "size": 120377668,
+   "size": 120379978,
    "parts": [
     "HamsteryDoo-win-a.1",
     "HamsteryDoo-game.1",
@@ -86,7 +86,7 @@ export default {
   },
   "mac": {
    "name": "HamsteryDoo-Mac.zip",
-   "size": 124102015,
+   "size": 124103831,
    "parts": [
     "HamsteryDoo-mac-a.1",
     "HamsteryDoo-game.1",
