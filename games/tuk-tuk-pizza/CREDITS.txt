@@ -1,0 +1,32 @@
+TUK TUK PIZZA by Kitzaru Studios
+
+MODELS (CC BY 4.0, creativecommons.org/licenses/by/4.0, changed for the game: resized, compressed, the bridge cut into blocks)
+Autorikshaw - Indian Tuk Tuk by bhagathartworks, sketchfab.com/3d-models/5775d012693741008acff9dad410e92d
+Mancini Pizza&Beer by Gruny, sketchfab.com/3d-models/3d996df8d5374071b1b13584775d64d3
+Alpine Chalet house by Gerhald, sketchfab.com/3d-models/2ac40506a2d74e60be6e9df6657a6367
+Indian House Old by bhagathartworks, sketchfab.com/3d-models/3beb064c1ae841c5beb556b5aa267036
+old village house - indian game asset by nayan pachori, sketchfab.com/3d-models/4d15eafa23a741c4acefa3f56cd88852
+indian house - gameasset by nayan pachori, sketchfab.com/3d-models/3f2b22855bd14cbf877b1ab5f6689582
+Old Style Nepali House by RPSMABT, sketchfab.com/3d-models/cd6ca82d2692475dbe9696f5dd187886
+Stone Bridge by xplanepilot, sketchfab.com/3d-models/38879ba7169d4944ac3ef85580f5b1a5
+Pizza Box by Prographer, sketchfab.com/3d-models/7c982c66dade4967961f13e1fea6c07a
+Claudia Rigged 002 and Eric Rigged 001 by Renderpeople, sketchfab.com/renderpeople
+Realistic Trees Collection by Jungle Jim, sketchfab.com/3d-models/fe67c886eebf4bcb988d7c45e69995ad
+Bush models pack by LOLIPOP, sketchfab.com/LOLIPOP
+
+MODELS, SKY AND TEXTURES (CC0)
+Poly Haven (polyhaven.com): Modular Wooden Pier by Rico Cilliers, Coastal Cliff 02, Coast Rocks 05, Boulder 01, the Kloofendal 48d Partly Cloudy sky photo, and the asphalt, rock, grass and dirt textures. Taken from the zuujis-cc0 collection on GitHub
+Dust: Explosion particles sprite atlas, opengameart.org
+
+The shape of the mountain and the road pieces: made for this game by Kitzaru Studios
+
+SOUNDS (recordings, played as they were recorded)
+Engine: Motorbike Idling by lmbubec, freesound.org, CC0, and Car Engine Loop by Iwan 'qubodup' Gabovitch, opengameart.org/content/car-engine-loop-96khz-4s, CC BY 3.0
+Gravel by cognito perceptu, freesound.org/s/97605, CC0. Crash by qubodup, freesound.org/s/151624, CC0
+Rock, wood, metal, boxes and coins by rubberduck, opengameart.org, CC0. Boulder drop: opengameart.org, CC0
+Birds, wind and river from the Moodist collection (moodist.mvze.net), Pixabay Content License and CC0
+Horn: Car Horn, Wikimedia Commons, CC0
+Screams from the C-Dogs SDL collection (github.com/cxong/cdogs-sdl): human male scream multi by JohnsonBrandEditing, freesound.org, CC0, and Helmut Scream by creativeheroes, freesound.org/s/84353, CC BY 4.0
+
+FONTS AND CODE
+Shrikhand by Jonny Pinhorn and Baloo 2 by Ek Type, SIL Open Font License 1.1 / Tabler Icons by Pawel Kuna, MIT / three.js, MIT / Rapier by Dimforge, Apache 2.0 / N8AO by N8, CC0 / meshoptimizer decoder by Arseny Kapoulkine, MIT
