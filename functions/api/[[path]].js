@@ -171,16 +171,17 @@ const shopOn = c => !!(c.env.STRIPE_SECRET_KEY && master(c.env) && live(c));
 
 /* ---------- the shop ---------- */
 async function stripe(c, path, data) {
-    const r = await fetch("https://api.stripe.com/v1/" + path, { method: data ? "POST" : "GET", headers: { Authorization: "Bearer " + c.env.STRIPE_SECRET_KEY.trim() }, body: data ? new URLSearchParams(data) : undefined }), j = await r.json();
+    const r = await fetch("https://api.stripe.com/v1/" + path, { method: data ? "POST" : "GET", headers: { Authorization: "Bearer " + c.env.STRIPE_SECRET_KEY.trim(), "Stripe-Version": "2025-03-31.basil" }, body: data ? new URLSearchParams(data) : undefined }), j = await r.json();
     if (!r.ok) { console.error("stripe", r.status, j?.error?.message); throw new Stop("The payment page did not open. Try again in a moment.", 502); } return j;
 }
 const owned = async (c, u) => owner(c, u) ? Object.keys(GAMES) : (await c.db.prepare("SELECT DISTINCT game FROM keys WHERE user_id = ? AND good = 1").bind(u.id).all()).results.map(r => r.game);
+/* Stripe's Managed Payments: Stripe is the seller on paper, and works out, takes and pays the sales tax. The price on the site is the whole price. It has to be on in the Stripe dashboard. */
 async function checkout(c) {
     const u = must(await who(c)); if (!shopOn(c)) throw new Stop("Checkout is not open yet. Nothing was charged.", 503); await limit(c, "checkout", 20, 3600);
     const d = await c.body(), mine = await owned(c, u), want = [...new Set(Array.isArray(d.games) ? d.games : [])].filter(g => Object.hasOwn(GAMES, g));
     const buy = want.filter(g => !mine.includes(g)); if (!want.length) throw new Stop("Your cart is empty."); if (!buy.length) throw new Stop("You have these games already. They are in your account.", 409);
-    const p = { mode: "payment", customer_email: u.email, client_reference_id: String(u.id), success_url: c.url.origin + "/account?paid={CHECKOUT_SESSION_ID}", cancel_url: c.url.origin + "/?cart=1", "metadata[user]": String(u.id), "metadata[games]": buy.join(","), "custom_text[submit][message]": "You get your key right after paying. By paying you ask for the game at once and agree that you lose the 14 day right to withdraw." };
-    buy.forEach((g, i) => { const k = `line_items[${i}]`; p[k + "[quantity]"] = "1"; p[k + "[price_data][currency]"] = "usd"; p[k + "[price_data][unit_amount]"] = String(GAMES[g].cents); p[k + "[price_data][product_data][name]"] = GAMES[g].name; p[k + "[price_data][product_data][images][0]"] = `https://kitzaru.com/img/${GAMES[g].image}.jpg`; });
+    const p = { mode: "payment", customer_email: u.email, client_reference_id: String(u.id), success_url: c.url.origin + "/account?paid={CHECKOUT_SESSION_ID}", cancel_url: c.url.origin + "/?cart=1", "metadata[user]": String(u.id), "metadata[games]": buy.join(","), "managed_payments[enabled]": "true" };
+    buy.forEach((g, i) => { const k = `line_items[${i}]`; p[k + "[quantity]"] = "1"; p[k + "[price_data][currency]"] = "usd"; p[k + "[price_data][unit_amount]"] = String(GAMES[g].cents); p[k + "[price_data][tax_behavior]"] = "inclusive"; p[k + "[price_data][product_data][tax_code]"] = "txcd_10201000"; p[k + "[price_data][product_data][name]"] = GAMES[g].name; p[k + "[price_data][product_data][images][0]"] = `https://kitzaru.com/img/${GAMES[g].image}.jpg`; });
     return json({ url: (await stripe(c, "checkout/sessions", p)).url });
 }
 async function deliver(c, s) {
