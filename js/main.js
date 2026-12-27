@@ -103,7 +103,7 @@ async function load() {
   $$('[data-ac=log]').forEach(b => { b.hidden = !!me.user; });
   $$('[data-ac=sign]').forEach(b => { const t = [...b.childNodes].find(n => n.nodeType === 3); t.data = me.user ? 'Account' : 'Sign up'; });
   const mine = me.user?.games || []; if (cart.some(k => mine.includes(k))) { cart = cart.filter(k => !mine.includes(k)); showCart(); }
-  $$('.add').forEach(b => { if (mine.includes(b.dataset.id)) { b.classList.add('in'); $('span', b).textContent = 'Download'; b.setAttribute('aria-label', 'Get ' + shop[b.dataset.id].n); b.onclick = () => { location.href = '/account'; }; } });
+  $$('.add').forEach(b => { if (mine.includes(b.dataset.id)) { b.classList.add('own'); $('span', b).textContent = 'Download'; b.setAttribute('aria-label', 'Get ' + shop[b.dataset.id].n); b.onclick = () => { location.href = '/account'; }; } });
 }
 load().then(() => {
   const q = new URLSearchParams(location.search), a = q.get('account'); if (![...q.keys()].length) return; history.replaceState(null, '', location.pathname + location.hash);

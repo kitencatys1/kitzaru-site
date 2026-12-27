@@ -32,6 +32,9 @@ h1,h2,h3{font-weight:500;letter-spacing:-.035em;line-height:1.05}[hidden]{displa
 .menu ul{list-style:none;padding:0;font-size:44px;font-weight:500;letter-spacing:-.035em}.menu li a{display:block;padding:.06em 0}
 .mf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
+/* a game you have already */
+.add.own .i{display:none}.bts:has(.own) .pr,.bx2:has(.own) .pr2,.buy:has(.own)>b{display:none}
+
 /* one big picture for each game, one line under it */
 main:not(.pg){max-width:1760px;margin:0 auto;padding-top:72px}
 .im{display:block;overflow:hidden;border-radius:10px}.im img{width:100%;height:100%;object-fit:cover;transition:opacity .25s}.im:hover img,.sh:hover img{opacity:.88}
