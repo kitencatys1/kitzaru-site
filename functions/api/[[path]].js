@@ -3,9 +3,9 @@
 //   RESEND_API_KEY                           sends the codes that check an email address, and new passwords
 //   STRIPE_SECRET_KEY                        checkout
 //   STRIPE_WEBHOOK_SECRET                    refunds, and orders where the buyer closed the page too early
-//   GAME_KEY                                 32 bytes in base64, opens the paid games
 //   OWNER_EMAIL                              this Google account sees the requests and has every game
 import list from "../_lib/downloads.js";
+import locks from "../_lib/locks.js";
 
 const GAMES = {
     "liminality-pools": { name: "Liminality Pools", cents: 399, code: "POOL", image: "liminality-pools-cover" },
@@ -42,6 +42,7 @@ async function tables(db) {
         "CREATE TABLE IF NOT EXISTS saves (user_id INTEGER NOT NULL, game TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, game))",
         "CREATE TABLE IF NOT EXISTS codes (email TEXT PRIMARY KEY, kind TEXT NOT NULL, hash TEXT NOT NULL, codesalt TEXT NOT NULL, name TEXT, pass TEXT, salt TEXT, tries INTEGER NOT NULL, ends INTEGER NOT NULL, sent INTEGER NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS links (code TEXT PRIMARY KEY, wait TEXT NOT NULL UNIQUE, game TEXT NOT NULL, device TEXT NOT NULL, name TEXT NOT NULL, user_id INTEGER, ends INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS site (k TEXT PRIMARY KEY, v TEXT NOT NULL)",
         "CREATE TABLE IF NOT EXISTS limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, ends INTEGER NOT NULL)"
     ].map(q => db.prepare(q)));
     try { await db.prepare("ALTER TABLE users ADD COLUMN ok INTEGER NOT NULL DEFAULT 0").run(); } catch { } // it is there already
@@ -168,13 +169,26 @@ async function googleBack(c) {
 }
 
 /* ---------- one row for each bought game. The "key" is only a number behind it, nobody sees it ---------- */
-const master = env => { try { const k = unb64(String(env.GAME_KEY || "").trim()); return k.length === 32 ? k : null; } catch { return null; } };
+// The site makes its own secrets the first time it runs and keeps them in the private database: nothing to paste anywhere.
+// locks.js holds the code that opens each game, locked with the public half (GET key/public). Only this database can unlock it.
+const RSA = { name: "RSA-OAEP", hash: "SHA-256" }; let OWN;
+async function own(c) {
+    if (OWN) return OWN; const get = async () => JSON.parse((await c.db.prepare("SELECT v FROM site WHERE k = 'pair'").first())?.v || "null"); let o = await get();
+    if (!o) {
+        const p = await crypto.subtle.generateKey({ ...RSA, modulusLength: 3072, publicExponent: new Uint8Array([1, 0, 1]) }, true, ["encrypt", "decrypt"]);
+        // one row, so two first visits at the same time can not mix two pairs
+        await c.db.prepare("INSERT OR IGNORE INTO site (k, v) VALUES ('pair', ?)").bind(JSON.stringify({ lock: JSON.stringify(await crypto.subtle.exportKey("jwk", p.privateKey)), public: b64(new Uint8Array(await crypto.subtle.exportKey("spki", p.publicKey))), own: b64(crypto.getRandomValues(new Uint8Array(32))) })).run();
+        o = await get();
+    }
+    return OWN = { key: unb64(o.own), public: o.public, lock: await crypto.subtle.importKey("jwk", JSON.parse(o.lock), RSA, false, ["decrypt"]) };
+}
+const ready = () => Object.keys(GAMES).every(g => locks[g]);
 const ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-async function keyOf(env, ref, game) { const h = await hmac(master(env), `key|${ref}|${game}`); let s = GAMES[game].code; for (let i = 0; i < 20; i++) s += (i % 5 ? "" : "-") + ABC[h[i] & 31]; return s; }
-const openKey = async (env, game) => b64(await hmac(master(env), "open|" + game));
+async function keyOf(c, ref, game) { const h = await hmac((await own(c)).key, `key|${ref}|${game}`); let s = GAMES[game].code; for (let i = 0; i < 20; i++) s += (i % 5 ? "" : "-") + ABC[h[i] & 31]; return s; }
+const openKey = async (c, game) => b64(new Uint8Array(await crypto.subtle.decrypt(RSA, (await own(c)).lock, unb64(locks[game]))));
 // a test key takes pretend cards, so the shop stays shut with one on the real address
 const live = c => !/^(sk|rk)_test_/.test(String(c.env.STRIPE_SECRET_KEY).trim()) || !/(^|\.)kitzaru\.com$/.test(new URL(c.request.url).hostname);
-const shopOn = c => !!(c.env.STRIPE_SECRET_KEY && master(c.env) && live(c));
+const shopOn = c => !!(c.env.STRIPE_SECRET_KEY && ready() && live(c));
 
 /* ---------- the shop ---------- */
 async function stripe(c, path, data) {
@@ -194,7 +208,7 @@ async function checkout(c) {
 async function deliver(c, s) {
     if (s.payment_status !== "paid" || !s.metadata?.user || !s.metadata?.games) return false; const uid = Number(s.metadata.user), t = now();
     const q = [c.db.prepare("INSERT OR IGNORE INTO orders (id, user_id, payment, status, cents, at) VALUES (?, ?, ?, 'paid', ?, ?)").bind(s.id, uid, String(s.payment_intent || ""), s.amount_total | 0, t)];
-    for (const g of s.metadata.games.split(",")) if (Object.hasOwn(GAMES, g)) q.push(c.db.prepare("INSERT OR IGNORE INTO keys (hash, order_id, user_id, game, at) VALUES (?, ?, ?, ?, ?)").bind(await sha(await keyOf(c.env, s.id, g)), s.id, uid, g, t));
+    for (const g of s.metadata.games.split(",")) if (Object.hasOwn(GAMES, g)) q.push(c.db.prepare("INSERT OR IGNORE INTO keys (hash, order_id, user_id, game, at) VALUES (?, ?, ?, ?, ?)").bind(await sha(await keyOf(c, s.id, g)), s.id, uid, g, t));
     await c.db.batch(q); return true;
 }
 async function paid(c) { const u = must(await who(c)), id = String((await c.body()).id || ""); if (!shopOn(c) || !/^cs_[A-Za-z0-9_]{10,120}$/.test(id)) throw new Stop("That order was not found.", 404); await limit(c, "paid", 40, 3600); const s = await stripe(c, "checkout/sessions/" + id); if (s.metadata?.user !== String(u.id)) throw new Stop("That order was not found.", 404); return json({ ok: await deliver(c, s) }); }
@@ -217,7 +231,7 @@ async function library(c) {
     const u = must(await who(c)), out = []; const own = owner(c, u);
     const seen = new Set(); for (const r of (await c.db.prepare("SELECT order_id, game, at FROM keys WHERE user_id = ? AND good = 1 ORDER BY at DESC").bind(u.id).all()).results) if (!seen.has(r.game)) { seen.add(r.game); out.push({ game: r.game, files: files(r.game) }); }
     if (own) for (const g in GAMES) if (!seen.has(g)) out.push({ game: g, files: files(g) });
-    return json({ name: u.name, email: u.email, owner: own, ready: !!master(c.env), games: out });
+    return json({ name: u.name, email: u.email, owner: own, games: out });
 }
 async function download(c) {
     const u = await who(c), g = c.url.searchParams.get("game"), os = c.url.searchParams.get("os") === "mac" ? "mac" : "win"; if (!u) return go("/?account=log");
@@ -236,7 +250,7 @@ async function pack(c) { const f = list[c.url.searchParams.get("game")]?.pack; i
 /* the game asks for a code and opens the browser. The player logs in there and says yes, and the waiting game gets its ticket. Nobody types a key. */
 const ownKey = async (c, u, game) => {
     const r = await c.db.prepare("SELECT hash, order_id FROM keys WHERE user_id = ? AND game = ? AND good = 1 ORDER BY at DESC").bind(u.id, game).first(); if (r || !owner(c, u)) return r;
-    const ref = "owner|" + u.id, hash = await sha(await keyOf(c.env, ref, game)); await c.db.prepare("INSERT OR IGNORE INTO keys (hash, order_id, user_id, game, at) VALUES (?, ?, ?, ?, ?)").bind(hash, ref, u.id, game, now()).run(); return { hash, order_id: ref };
+    const ref = "owner|" + u.id, hash = await sha(await keyOf(c, ref, game)); await c.db.prepare("INSERT OR IGNORE INTO keys (hash, order_id, user_id, game, at) VALUES (?, ?, ?, ?, ?)").bind(hash, ref, u.id, game, now()).run(); return { hash, order_id: ref };
 };
 async function room(c, key, device) {
     const old = (await c.db.prepare("SELECT device FROM devices WHERE key_hash = ?").bind(key.hash).all()).results, max = key.order_id.startsWith("owner|") ? OWNER_DEVICES : DEVICES;
@@ -244,7 +258,7 @@ async function room(c, key, device) {
 }
 async function start(c) {
     await limit(c, "start", 40, 3600); const d = await c.body(), device = String(d.device || "");
-    if (!/^[0-9a-f]{64}$/.test(device) || !Object.hasOwn(GAMES, d.game || "")) return json({ ok: false, error: "This version of the game is too old. Download it again." }); if (!master(c.env)) return json({ ok: false, error: "The shop is not open yet." });
+    if (!/^[0-9a-f]{64}$/.test(device) || !Object.hasOwn(GAMES, d.game || "")) return json({ ok: false, error: "This version of the game is too old. Download it again." }); if (!ready()) return json({ ok: false, error: "The shop is not open yet." });
     const wait = random(), b = crypto.getRandomValues(new Uint8Array(8)), L = "ABCDEFGHJKMNPQRSTVWXYZ23456789", code = [...b].map(x => L[x % L.length]).join("").replace(/^(.{4})/, "$1-"), t = now();
     await c.db.batch([c.db.prepare("DELETE FROM links WHERE ends <= ?").bind(t), c.db.prepare("INSERT INTO links (code, wait, game, device, name, ends) VALUES (?, ?, ?, ?, ?, ?)").bind(await sha(code), await sha(wait), d.game, device, tidy(d.name, 40) || "Computer", t + 900)]);
     return json({ ok: true, wait, code, url: c.url.origin + "/link?c=" + code });
@@ -259,10 +273,10 @@ async function waiting(c) {
     const d = await c.body(), h = await sha(String(d.wait || "")), r = await c.db.prepare("SELECT * FROM links WHERE wait = ? AND device = ? AND ends > ?").bind(h, String(d.device || ""), now()).first();
     if (!r) return json({ ok: false, gone: true }); if (!r.user_id) return json({ ok: false });
     // only one answer for each code
-    if (!(await c.db.prepare("DELETE FROM links WHERE wait = ?").bind(h).run()).meta.changes || !master(c.env)) return json({ ok: false, gone: true });
+    if (!(await c.db.prepare("DELETE FROM links WHERE wait = ?").bind(h).run()).meta.changes || !ready()) return json({ ok: false, gone: true });
     const u = await c.db.prepare("SELECT * FROM users WHERE id = ?").bind(r.user_id).first(), key = u && await ownKey(c, u, r.game); if (!key) return json({ ok: false, gone: true });
     await room(c, key, r.device); const token = random(), t = now(); await c.db.prepare("INSERT OR REPLACE INTO devices (token, key_hash, device, name, at, seen) VALUES (?, ?, ?, ?, ?, ?)").bind(await sha(token), key.hash, r.device, r.name, t, t).run();
-    return json({ ok: true, token, open: await openKey(c.env, r.game) });
+    return json({ ok: true, token, open: await openKey(c, r.game) });
 }
 async function check(c) {
     const d = await c.body(), h = await sha(String(d.token || "")), r = await c.db.prepare("SELECT d.token FROM devices d JOIN keys k ON k.hash = d.key_hash WHERE d.token = ? AND d.device = ? AND k.good = 1").bind(h, String(d.device || "")).first();
@@ -298,7 +312,7 @@ async function me(c) { const u = await who(c); return json({ user: u ? { usernam
 const R = {
     "GET me": me, "POST signup": signup, "POST login": login, "POST logout": logout, "POST logout/all": everywhere, "POST account/delete": erase, "POST verify": verify, "POST forgot": forgot, "GET google": google, "GET google/back": googleBack, "POST google/back": googleBack,
     "POST checkout": checkout, "POST paid": paid, "POST stripe": hook, "GET library": library, "GET download": download, "GET pack": pack, "GET computers": computers, "POST computers": computers,
-    "POST key/start": start, "POST key/wait": waiting, "GET link": link, "POST link": link, "POST key/check": check, "POST request": request, "GET requests": requests, "POST requests": requests, "GET projects/hamsterydoo2": save, "PUT projects/hamsterydoo2": save
+    "POST key/start": start, "POST key/wait": waiting, "GET link": link, "POST link": link, "POST key/check": check, "GET key/public": async c => json({ public: (await own(c)).public }), "POST request": request, "GET requests": requests, "POST requests": requests, "GET projects/hamsterydoo2": save, "PUT projects/hamsterydoo2": save
 };
 const FREE = ["POST google/back", "POST stripe", "POST key/start", "POST key/wait", "POST key/check"]; // these come from programs, not from our pages
 export async function onRequest({ request, env, params, waitUntil }) {
