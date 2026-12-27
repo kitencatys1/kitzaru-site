@@ -76,8 +76,13 @@ function tab(t) {
   $('#ab').textContent = lg ? 'Log in' : 'Create account'; $('#ac-t').innerHTML = lg ? 'Welcome back' : 'Join Kitzaru';
   $('#a-name').required = !lg; pass.autocomplete = lg ? 'current-password' : 'new-password'; am.textContent = '';
 }
-function openAc(t) { menu.classList.remove('on'); mb.setAttribute('aria-expanded', false); if (me.user) { location.href = nextTo || '/account'; return; } tab(t); if (!ac.open) ac.showModal(); }
-$$('[data-ac]').forEach(b => b.addEventListener('click', () => openAc(b.dataset.ac)));
+let by = null;
+function openAc(t) { menu.classList.remove('on'); mb.setAttribute('aria-expanded', false); if (me.user) { if (by?.closest('.acts')) { drop($('#um').hidden); return; } location.href = nextTo || '/account'; return; } tab(t); if (!ac.open) ac.showModal(); }
+$$('[data-ac]').forEach(b => b.addEventListener('click', () => { by = b; openAc(b.dataset.ac); by = null; }));
+function drop(on) { const b = $('.sg'); $('#um').hidden = !on; b.setAttribute('aria-expanded', on); if (on) $('#um a').focus({ preventScroll: true }); }
+document.addEventListener('click', e => { if (!$('#um').hidden && !e.target.closest('.acts, .um')) drop(false); }); $('#um').addEventListener('click', e => { if (e.target.closest('a')) drop(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#um').hidden) { drop(false); $('.sg').focus(); } });
+$('#umo').onclick = async () => { try { await ask('logout', {}); } catch { } location.reload(); };
 $$('#tb button').forEach(b => b.onclick = () => tab(b.dataset.t));
 $('#ax').onclick = () => ac.close(); $('#ey').onclick = () => eye(pass.type === 'password');
 [ac, ct].forEach(d => d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } }));
@@ -103,6 +108,7 @@ async function load() {
   try { me = await ask('me'); } catch { me = { user: null, off: true }; }
   $$('[data-ac=log]').forEach(b => { b.hidden = !!me.user; });
   $$('[data-ac=sign]').forEach(b => { const t = [...b.childNodes].find(n => n.nodeType === 3); t.data = me.user ? 'Account' : 'Sign up'; });
+  $('.sg').classList.toggle('who', !!me.user); if (me.user) { $('.sg').setAttribute('aria-expanded', false); $('#umn').textContent = me.user.username || 'You'; $('#ume').textContent = me.user.email || ''; }
   const mine = me.user?.games || []; if (cart.some(k => mine.includes(k))) { cart = cart.filter(k => !mine.includes(k)); showCart(); }
   $$('.add').forEach(b => { if (mine.includes(b.dataset.id)) { b.classList.add('own'); $('span', b).textContent = 'Download'; b.setAttribute('aria-label', 'Get ' + shop[b.dataset.id].n); b.onclick = () => { location.href = '/account'; }; } });
 }

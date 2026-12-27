@@ -307,7 +307,7 @@ async function save(c) {
     if (c.request.method === "PUT") { const t = String((await c.body(300000)).data || ""); if (t.length < 4 || t.length > 250000) throw new Stop("Too big."); await c.db.prepare("INSERT OR REPLACE INTO saves (user_id, game, data, at) VALUES (?, ?, ?, ?)").bind(u.id, g, t, now()).run(); return json({ ok: true }); }
     const r = await c.db.prepare("SELECT data FROM saves WHERE user_id = ? AND game = ?").bind(u.id, g).first(); return r ? json({ project: r }) : json({ error: "Nothing saved yet." }, 404);
 }
-async function me(c) { const u = await who(c); return json({ user: u ? { username: u.name, owner: owner(c, u), games: await owned(c, u) } : null, google: true, mail: mailOn(c), shop: shopOn(c) }); }
+async function me(c) { const u = await who(c); return json({ user: u ? { username: u.name, email: u.email, owner: owner(c, u), games: await owned(c, u) } : null, google: true, mail: mailOn(c), shop: shopOn(c) }); }
 
 const R = {
     "GET me": me, "POST signup": signup, "POST login": login, "POST logout": logout, "POST logout/all": everywhere, "POST account/delete": erase, "POST verify": verify, "POST forgot": forgot, "GET google": google, "GET google/back": googleBack, "POST google/back": googleBack,
