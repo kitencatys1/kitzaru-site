@@ -2,19 +2,20 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* the big game on top: a press on a small picture shows that game, and it changes by itself until then */
-const sls = $$('.sl'), ths = $$('.th');
+/* the moving pictures: only the one you see is loaded and plays */
+const wide = matchMedia('(min-width: 701px)'), roll = v => { if (!v || calm.matches) return; const u = wide.matches ? v.dataset.w : v.dataset.n; if (v.dataset.on !== u) { v.dataset.on = u; v.src = u; } v.play().catch(() => {}); };
+const hd = $('#hd'), hero = $('#hero'), sls = $$('.sl'), ths = $$('.th'), big = $('.hero, .pl');
 if (sls.length) {
-  const row = $('.ths'), pics = sls.map(s => $('img', s)), fill = n => { const p = pics[n]; if (p.dataset.src) { p.src = p.dataset.src; delete p.dataset.src; } }; let at = 0, run = 0;
-  const show = async (n, mine) => {
-    at = n; fill(n); try { await pics[n].decode(); } catch { } if (at !== n) return;
-    sls.forEach((s, k) => s.classList.toggle('on', k === n)); ths.forEach((t, k) => t.setAttribute('aria-pressed', k === n));
-    const t = ths[n]; if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - 16, behavior: calm.matches || !mine ? 'auto' : 'smooth' });
-  };
-  const stop = () => clearInterval(run);
-  ths.forEach((t, n) => t.onclick = () => { stop(); show(n, true); });
-  ['pointerdown', 'focusin', 'keydown'].forEach(e => $('#hero').addEventListener(e, stop, { passive: true }));
-  addEventListener('load', () => { pics.forEach((_, n) => fill(n)); if (!calm.matches) run = setInterval(() => { if (!document.hidden && scrollY < innerHeight * .6 && !$('dialog[open]') && !$('#hero').matches(':hover')) show((at + 1) % sls.length); }, 7000); });
+  let at = 0, held = false; const ps = $('.ps');
+  const show = n => { at = n; sls.forEach((s, k) => { s.classList.toggle('on', k === n); const v = $('video', s); if (k !== n) v.pause(); else if (!held) roll(v); }); ths.forEach((t, k) => t.setAttribute('aria-pressed', k === n)); const lt = sls[n].classList.contains('lt'); hero.classList.toggle('lt', lt); hd.classList.toggle('lt', lt); };
+  const hold = on => { held = on; hero.classList.toggle('hold', on); ps.setAttribute('aria-label', on ? 'Play' : 'Pause'); $('use', ps).setAttribute('href', on ? '#i-play' : '#i-pause'); const v = $('video', sls[at]); if (on) v.pause(); else roll(v); };
+  ths.forEach((t, n) => { t.onclick = () => show(n); $('i', t).addEventListener('animationend', () => show((at + 1) % sls.length)); }); ps.onclick = () => hold(!held);
+  let sx = null; hero.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); hero.addEventListener('touchend', e => { const x = e.changedTouches[0].clientX - sx; if (Math.abs(x) > 60) show((at + (x < 0 ? 1 : 2)) % sls.length); }, { passive: true });
+  if (calm.matches) hold(true); show(0);
+} else roll($('.pl > video'));
+if (big) {
+  new IntersectionObserver(([e]) => { const v = $('.sl.on video, .pl > video'); if (!v || hero?.classList.contains('hold')) return; if (e.isIntersecting) roll(v); else v.pause(); }).observe(big);
+  const bar = () => hd.classList.toggle('sol', scrollY > big.offsetHeight - 90); addEventListener('scroll', bar, { passive: true }); bar();
 }
 
 /* menu */

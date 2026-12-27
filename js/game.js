@@ -6,10 +6,10 @@ const full = () => d.fullscreenElement || d.webkitFullscreenElement;
 function show() { clearTimeout(tm); if (!M.classList.contains('on') || pr.classList.contains('off')) return; pr.classList.add('off'); fr.src = fr.dataset.u; fr.focus(); }
 function open(b) {
   from = b; const s = b.dataset; clearTimeout(tm); fr.removeAttribute('src'); fr.dataset.u = s.url; pr.classList.remove('off', 'go'); void pr.offsetWidth;
-  $('.pr1 .ic').style.color = s.gc; const n = $('.pr1 .gn'); n.style.color = s.gc; n.textContent = s.name; pr.classList.add('go'); M.classList.add('on');
-  $('.pl').scrollIntoView({ block: 'nearest' }); $('#dm .xx').focus({ preventScroll: true }); tm = setTimeout(show, 4200);
+  $('.pr1 .ic').style.color = s.gc; const n = $('.pr1 .gn'); n.style.color = s.gc; n.textContent = s.name; pr.classList.add('go'); M.classList.add('on'); $('.pl > video')?.pause();
+  scrollTo(0, 0); $('#dm .xx').focus({ preventScroll: true }); tm = setTimeout(show, 4200);
 }
-function shut() { clearTimeout(tm); if (full()) (d.exitFullscreen || d.webkitExitFullscreen).call(d); M.classList.remove('on'); fr.src = 'about:blank'; fr.removeAttribute('src'); from?.focus({ preventScroll: true }); }
+function shut() { clearTimeout(tm); if (full()) (d.exitFullscreen || d.webkitExitFullscreen).call(d); M.classList.remove('on'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.pl > video')?.play().catch(() => {}); fr.src = 'about:blank'; fr.removeAttribute('src'); from?.focus({ preventScroll: true }); }
 $$('[data-demo]').forEach(b => b.onclick = () => open(b)); pr.onclick = show; $('#dm .xx').onclick = shut;
 if (!(d.fullscreenEnabled || d.webkitFullscreenEnabled)) fz.style.display = 'none';
 fz.onclick = () => full() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (M.requestFullscreen || M.webkitRequestFullscreen).call(M);
