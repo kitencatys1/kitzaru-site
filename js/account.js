@@ -18,7 +18,7 @@ $('#out').onclick = async () => { try { await ask('logout', {}); } catch { } loc
   const id = new URLSearchParams(location.search).get('paid'); let thanks = '';
   if (id) { history.replaceState(null, '', '/account'); try { thanks = (await ask('paid', { id })).ok ? 'Thank you! Here is your game.' : 'Your payment is still on its way. Come back in a few minutes.'; if (thanks[0] === 'T') try { localStorage.removeItem('kitzaru-cart'); } catch { } } catch (x) { if (x.status !== 401) thanks = x.message; } }
   let d; try { d = await ask('library'); } catch (x) { if (x.status === 401) { location.replace('/?account=log'); return; } $('#who').textContent = x.message; return; }
-  $('#who').textContent = `${d.name}, ${d.email}`; say(thanks); $('#lib').replaceChildren(...(d.games.length ? d.games.map(game) : [(() => { const a = el('a', 'b ink', 'View games'); a.href = '/#games'; return el('div', '', el('p', '', 'You have no games yet.'), el('p', ''), a); })()]));
+  $('#who').textContent = `${d.name}, ${d.email}`; say(thanks || (d.owner && !d.ready ? 'You can download the games. They open after you add GAME_KEY in Cloudflare.' : '')); $('#lib').replaceChildren(...(d.games.length ? d.games.map(game) : [(() => { const a = el('a', 'b ink', 'View games'); a.href = '/#games'; return el('div', '', el('p', '', 'You have no games yet.'), el('p', ''), a); })()]));
   pcs().catch(() => { }); if (d.owner) reqs().catch(() => { });
 })().catch(() => { $('#who').textContent = 'No connection. Try again in a moment.'; });
 })();

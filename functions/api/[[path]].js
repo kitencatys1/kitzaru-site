@@ -215,11 +215,9 @@ async function hook(c) {
 const files = g => Object.fromEntries(["win", "mac"].filter(o => list[g]?.[o]).map(o => [o, list[g][o].size]));
 async function library(c) {
     const u = must(await who(c)), out = []; const own = owner(c, u);
-    if (master(c.env)) {
-        const seen = new Set(); for (const r of (await c.db.prepare("SELECT order_id, game, at FROM keys WHERE user_id = ? AND good = 1 ORDER BY at DESC").bind(u.id).all()).results) if (!seen.has(r.game)) { seen.add(r.game); out.push({ game: r.game, files: files(r.game) }); }
-        if (own) for (const g in GAMES) if (!seen.has(g)) out.push({ game: g, files: files(g) });
-    }
-    return json({ name: u.name, email: u.email, owner: own, games: out });
+    const seen = new Set(); for (const r of (await c.db.prepare("SELECT order_id, game, at FROM keys WHERE user_id = ? AND good = 1 ORDER BY at DESC").bind(u.id).all()).results) if (!seen.has(r.game)) { seen.add(r.game); out.push({ game: r.game, files: files(r.game) }); }
+    if (own) for (const g in GAMES) if (!seen.has(g)) out.push({ game: g, files: files(g) });
+    return json({ name: u.name, email: u.email, owner: own, ready: !!master(c.env), games: out });
 }
 async function download(c) {
     const u = await who(c), g = c.url.searchParams.get("game"), os = c.url.searchParams.get("os") === "mac" ? "mac" : "win"; if (!u) return go("/?account=log");
