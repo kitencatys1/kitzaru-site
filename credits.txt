@@ -1,0 +1,13 @@
+Fantaisie-Impromptu, op. 66 by Frederic Chopin (1834)
+La Campanella, Grandes etudes de Paganini no. 3, by Franz Liszt (1851)
+Hungarian Rhapsody no. 2 by Franz Liszt (1847)
+Moonlight Sonata, op. 27 no. 2 by Ludwig van Beethoven (1801)
+Flight of the Bumblebee by Nikolai Rimsky-Korsakov (1900), for piano by Sergei Rachmaninoff, played by Kitzaru
+Notes of the others: Bernd Krueger, http://www.piano-midi.de, CC BY-SA 3.0 DE. The note files and the performances played from them here are shared under the same licence.
+Piano sound: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0, https://creativecommons.org/licenses/by/3.0/ (shortened)
+Keyboard: "Mechanical Keyboard - Aesthetic" by M.Reslan (https://sketchfab.com/mreslan), https://sketchfab.com/3d-models/mechanical-keyboard-aesthetic-44bb12d306864e2cb4256a61d4168942, CC BY 4.0 (changed: new colours, letters and surfaces, single keys, inner parts added)
+Switch pictures: made from "Cherry MX Switches" by BlackCube (https://sketchfab.com/blackcube4), https://sketchfab.com/3d-models/cherry-mx-switches-71e8e1687abc4a8fbef195ab09581287, CC BY 4.0 (changed: colours, parts)
+Switch recordings: kbsim by Thomas Lai, https://github.com/tplai/kbsim, MIT
+Hands: "free low poly Hands models" by GR.blend (https://sketchfab.com/johnmodels), https://sketchfab.com/3d-models/free-low-poly-hands-models-5e02664ad4f241c8aed4bebc88a09319, CC BY 4.0, http://creativecommons.org/licenses/by/4.0/ (changed: smoothed, coloured, bones added)
+3D: three.js, MIT
+Logos on the icons belong to their owners (paths from Simple Icons, CC0, and Bootstrap Icons, MIT)

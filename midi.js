@@ -1,0 +1,20 @@
+/* read and write .mid files */
+export function readMidi(buf) {
+  const d = new DataView(buf), u = new Uint8Array(buf); if (d.getUint32(0) !== 0x4d546864) throw new Error('This is not a MIDI file.'); const nt = d.getUint16(10), div = d.getUint16(12); let o = 8 + d.getUint32(4); const T = [], N = [], C = [], names = [];
+  for (let t = 0; t < nt && o + 8 <= u.length; t++) { const len = d.getUint32(o + 4), end = Math.min(u.length, o + 8 + len), tag = d.getUint32(o); o += 8; if (tag !== 0x4d54726b) { o = end; t--; continue; } let tk = 0, st = 0; const vl = () => { let v = 0, b; do { b = u[o++]; v = v << 7 | b & 127; } while (b & 128 && o < end); return v; };
+    while (o < end) { tk += vl(); let b = u[o]; if (b & 128) { st = b; o++; } const k = st >> 4, c = st & 15; if (st === 255) { const m = u[o++], l = vl(); if (m === 81) T.push([tk, u[o] << 16 | u[o + 1] << 8 | u[o + 2]]); if (m === 3) names[t] = String.fromCharCode(...u.slice(o, o + l)); o += l; st = 0; } else if (st === 240 || st === 247) o += vl(); else if (k === 9 || k === 8) { const n = u[o++], v = u[o++]; if (c !== 9) N.push([tk, t, n, k === 9 ? v : 0, c]); } else if (k === 11) { const n = u[o++], v = u[o++]; if (n === 64) C.push([tk, v]); } else o += k === 12 || k === 13 ? 1 : 2; } o = end; }
+  T.sort((a, b) => a[0] - b[0]); if (!T.length || T[0][0] > 0) T.unshift([0, 5e5]); const S = [0]; for (let i = 1; i < T.length; i++) S[i] = S[i - 1] + (T[i][0] - T[i - 1][0]) * T[i - 1][1] / 1e6 / div; const sec = t => { let a = 0, b = T.length; while (b - a > 1) { const m = a + b >> 1; T[m][0] <= t ? a = m : b = m; } return S[a] + (t - T[a][0]) * T[a][1] / 1e6 / div; };
+  N.sort((a, b) => a[0] - b[0] || a[3] - b[3]); const on = {}, notes = []; for (const [t, tr, n, v, c] of N) { const k = tr + '/' + c + '/' + n, s = sec(t); if (on[k]) { const q = on[k]; q.d = Math.max(.03, s - q.s); notes.push(q); delete on[k]; } if (v) on[k] = { s, n, v, tr: tr * 16 + c, d: .3, name: names[tr] || '' }; }
+  notes.push(...Object.values(on)); const pedal = []; let p = -1, e = 0; for (const [t, v] of C.sort((a, b) => a[0] - b[0])) { const s = sec(t); if (v >= 40 && p < 0) p = s; else if (v < 40 && p >= 0) { pedal.push([p, s]); p = -1; } } for (const q of notes) e = Math.max(e, q.s + q.d); if (p >= 0) pedal.push([p, e + 2]);
+  return { notes: notes.filter(q => q.n > 20 && q.n < 109).sort((a, b) => a.s - b.s), pedal };
+}
+/* which hand plays what, when the file does not say it */
+export function tracksToHands(notes, split) {
+  const by = {}; for (const q of notes) (by[q.tr] ||= []).push(q); const G = Object.values(by).filter(g => g.length > 4), named = G.map(g => /left|links|l\.?h|bass/i.test(g[0].name) ? 1 : /right|rechts|r\.?h|treble/i.test(g[0].name) ? 0 : -1);
+  if (G.length > 1 && named.every(v => v >= 0) && new Set(named).size === 2) { G.forEach((g, i) => g.forEach(q => { q.h = named[i]; })); return notes; }
+  if (G.length === 2) { const m = G.map(g => g.reduce((t, q) => t + q.n, 0) / g.length), l = named[0] === 1 || named[1] === 0 ? 0 : named[1] === 1 || named[0] === 0 ? 1 : m[0] < m[1] ? 0 : 1; if (Math.abs(m[0] - m[1]) > 4 || named.some(v => v >= 0)) { for (const q of notes) q.h = 0; G[l].forEach(q => { q.h = 1; }); return notes; } } return split(notes);
+}
+export function writeMidi(notes, pedal = []) {
+  const E = []; for (const q of notes) { E.push([q.s, 0x90, q.n, q.v]); E.push([q.s + q.d, 0x80, q.n, 0]); } for (const [a, b] of pedal) { E.push([a, 0xb0, 64, 127]); E.push([b, 0xb0, 64, 0]); } E.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const o = [0, 255, 81, 3, 7, 161, 32]; let last = 0; const vl = v => { const r = [v & 127]; while (v >>= 7) r.unshift(v & 127 | 128); return r; }; for (const [t, a, b, c] of E) { const k = Math.max(last, Math.round(t * 960)); o.push(...vl(k - last), a, b, c); last = k; } o.push(0, 255, 47, 0);
+  const n = o.length; return new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107, n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255, ...o]);
+}

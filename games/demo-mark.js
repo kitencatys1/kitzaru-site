@@ -2,7 +2,7 @@
 (() => {
   const me = document.currentScript.dataset, box = document.createElement('div'), root = box.attachShadow({ mode: 'open' });
   box.style.cssText = 'position:fixed;left:0;bottom:0;z-index:2147483000;pointer-events:none';
-  const line = me.paid === '1' ? 'Please go to kitzaru.com to buy the real copy,<br>with much more to play and many more options.' : 'Please go to kitzaru.com for more games<br>by Kitzaru Studios.';
+  const line = me.paid === '1' ? 'Please go to kitzaru.com to buy the real copy,<br>with much more to play and many more options.' : 'Please go to kitzaru.com for more games<br>by Kitzaru.';
   root.innerHTML = `<style>
   div{display:flex;align-items:center;gap:clamp(8px,1.2vmin,16px);padding:clamp(8px,1.8vmin,20px);padding-left:max(env(safe-area-inset-left),clamp(8px,1.8vmin,20px));opacity:.5;color:#fff;font:${me.weight} 16px/1.15 ${me.font},sans-serif;text-shadow:none;user-select:none;-webkit-user-select:none}
   svg{width:clamp(28px,9vmin,92px);height:auto;flex:none;overflow:visible}
